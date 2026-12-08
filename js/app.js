@@ -1,0 +1,879 @@
+(function () {
+  const BASE_LANG = document.documentElement.lang === "ru" ? "ru" : "ua";
+  const IS_SUBDIR = window.location.pathname.includes("/ru/");
+  const PREFIX = IS_SUBDIR ? "../" : "";
+  const PAGE_ID = document.body.dataset.page || "index";
+
+  let currentLang = localStorage.getItem("soap_ui_lang") === "en" ? "en" : BASE_LANG;
+  let products = [];
+  let reviewsList = [];
+  let customBlocks = {};
+  let activeFilter = "all";
+  let currentPage = 1;
+  let cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
+  let db = null;
+
+  const I18N_MAP = {
+    ua: {
+      inStock: "В наявності",
+      outStock: "Закінчилось",
+      buy: "Купити",
+      weight: "Вага",
+      gr: "г",
+      currency: "грн",
+      deliveryPrefix: "Доставка:",
+      defaultCity: "Миколаїв",
+      changeCity: "змінити місто",
+      deliveryNP: "Новою Поштою з Миколаєва",
+      emptyCart: "Кошик поки порожній. Оберіть натуральне мило з каталогу!",
+      orderSent: "Дякуємо! Замовлення прийнято. Олег зв'яжеться з вами найближчим часом.",
+      purposes: {
+        all: "Всі сорти",
+        body: "Для тіла",
+        face: "Для обличчя",
+        hands: "Для рук",
+        hair: "Для волосся",
+        intimate: "Інтимна гігієна",
+        kids: "Дитяче"
+      },
+      ui: {
+        brandTitle: "Мило від Олега Карпова",
+        brandSub: "Майстерня натурального мила",
+        navCatalog: "Каталог мила",
+        navGuide: "Підбір за типом",
+        navProcess: "Як варимо",
+        navReviews: "Відгуки",
+        navFaq: "Питання",
+        cartBtn: "Кошик",
+        heroH1: "Натуральне мило ручної роботи",
+        heroBtnCatalog: "Перейти до каталогу",
+        heroBtnCity: "Обрати своє місто",
+        catalogH2: "Наш асортимент натурального мила",
+        catalogHint: "Доставка по всій Україні Новою Поштою",
+        reviewsEyebrow: "Відгуки клієнтів",
+        reviewsH2: "Що кажуть покупці з різних міст",
+        reviewsSub: "Понад 80% клієнтів повертаються за новими сортами та замовляють набори на подарунки",
+        citiesH3: "Доставка натурального мила Новою Поштою по містах України:",
+        cartTitle: "Ваш кошик",
+        cartTotalLabel: "Разом до сплати:",
+        checkoutBtn: "Оформити замовлення",
+        cityModalTitle: "Оберіть або введіть ваше місто",
+        cityModalCustomLabel: "Немає вашого міста у списку? Введіть вручну (підставиться у кошик):",
+        cityModalSaveBtn: "Зберегти",
+        giftCta: "Обрати сорти для набору"
+      }
+    },
+    ru: {
+      inStock: "В наличии",
+      outStock: "Закончилось",
+      buy: "Купить",
+      weight: "Вес",
+      gr: "г",
+      currency: "грн",
+      deliveryPrefix: "Доставка:",
+      defaultCity: "Николаев",
+      changeCity: "изменить город",
+      deliveryNP: "Новой Почтой из Николаева",
+      emptyCart: "Корзина пока пуста. Выберите натуральное мыло из каталога!",
+      orderSent: "Спасибо! Заказ принят. Олег свяжется с вами в ближайшее время.",
+      purposes: {
+        all: "Все сорта",
+        body: "Для тела",
+        face: "Для лица",
+        hands: "Для рук",
+        hair: "Для волос",
+        intimate: "Интимная гигиена",
+        kids: "Детское"
+      },
+      ui: {
+        brandTitle: "Мыло от Олега Карпова",
+        brandSub: "Мастерская натурального мыла",
+        navCatalog: "Каталог мыла",
+        navGuide: "Подбор по типу",
+        navProcess: "Как варим",
+        navReviews: "Отзывы",
+        navFaq: "Вопросы",
+        cartBtn: "Корзина",
+        heroH1: "Натуральное мыло ручной работы",
+        heroBtnCatalog: "Перейти в каталог",
+        heroBtnCity: "Выбрать свой город",
+        catalogH2: "Наш ассортимент натурального мыла",
+        catalogHint: "Доставка по всей Украине Новой Почтой",
+        reviewsEyebrow: "Отзывы клиентов",
+        reviewsH2: "Что говорят покупатели из разных городов",
+        reviewsSub: "Более 80% клиентов возвращаются за новыми сортами и заказывают наборы на подарки",
+        citiesH3: "Доставка натурального мыла Новой Почтой по городам Украины:",
+        cartTitle: "Ваша корзина",
+        cartTotalLabel: "Итого к оплате:",
+        checkoutBtn: "Оформить заказ",
+        cityModalTitle: "Выберите или введите ваш город",
+        cityModalCustomLabel: "Нет вашего города в списке? Введите вручную (подставится в корзину):",
+        cityModalSaveBtn: "Сохранить",
+        giftCta: "Выбрать сорта для набора"
+      }
+    },
+    en: {
+      inStock: "In Stock",
+      outStock: "Out of Stock",
+      buy: "Buy",
+      weight: "Weight",
+      gr: "g",
+      currency: "UAH",
+      deliveryPrefix: "Delivery:",
+      defaultCity: "Mykolaiv",
+      changeCity: "change city",
+      deliveryNP: "Nova Poshta from Mykolaiv",
+      emptyCart: "Your cart is empty. Choose natural handmade soap from our catalog!",
+      orderSent: "Thank you! Your order has been received. Oleg will contact you shortly.",
+      purposes: {
+        all: "All Soaps",
+        body: "For Body",
+        face: "For Face",
+        hands: "For Hands",
+        hair: "For Hair",
+        intimate: "Intimate Care",
+        kids: "Kids & Baby"
+      },
+      ui: {
+        brandTitle: "Soap by Oleg Karpov",
+        brandSub: "Natural Craft Soap Workshop",
+        navCatalog: "Soap Catalog",
+        navGuide: "By Skin Type",
+        navProcess: "How It's Made",
+        navReviews: "Reviews",
+        navFaq: "FAQ",
+        cartBtn: "Cart",
+        heroH1: "Handmade Natural Craft Soap",
+        heroBtnCatalog: "Explore Catalog",
+        heroBtnCity: "Select Your City",
+        catalogH2: "Our Natural Soap Collection",
+        catalogHint: "Fast delivery across Ukraine via Nova Poshta",
+        reviewsEyebrow: "Customer Reviews",
+        reviewsH2: "What Buyers from Different Cities Say",
+        reviewsSub: "Over 80% of customers return for new varieties and order gift sets",
+        citiesH3: "Nova Poshta delivery across Ukrainian cities:",
+        cartTitle: "Your Shopping Cart",
+        cartTotalLabel: "Total to pay:",
+        checkoutBtn: "Place Order",
+        cityModalTitle: "Select or enter your delivery city",
+        cityModalCustomLabel: "City not listed? Enter manually (auto-fills in cart):",
+        cityModalSaveBtn: "Save",
+        giftCta: "Choose Soaps for Gift Set"
+      }
+    }
+  };
+
+  function T() {
+    return I18N_MAP[currentLang] || I18N_MAP.ua;
+  }
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
+
+  // Резервный переводчик на лету (если какой-то товар в базе не имеет nameEN)
+  async function translateStringToEN(str) {
+    if (!str || !str.trim()) return "";
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=uk&tl=en&dt=t&q=${encodeURIComponent(str)}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json) && Array.isArray(json[0])) {
+          return json[0].map(p => p[0]).join("") || str;
+        }
+      }
+    } catch (e) {}
+    return str;
+  }
+
+  async function ensureEnglishForProducts() {
+    if (currentLang !== "en") return;
+    let updated = false;
+    for (const p of products) {
+      if (!p.nameEN && (p.nameUA || p.nameRU)) {
+        p.nameEN = await translateStringToEN(p.nameUA || p.nameRU);
+        p.shortDescEN = await translateStringToEN(p.shortDescUA || p.shortDescRU);
+        p.aromaEN = await translateStringToEN(p.aromaUA || p.aromaRU);
+        updated = true;
+      }
+    }
+    if (updated) {
+      renderProducts();
+      updateCartUI();
+    }
+  }
+
+  function initLanguageSwitcher() {
+    document.querySelectorAll("[data-set-lang]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const targetLang = btn.dataset.setLang;
+        if (targetLang === "en") {
+          e.preventDefault();
+          currentLang = "en";
+          localStorage.setItem("soap_ui_lang", "en");
+          applyFullLanguage();
+        } else {
+          localStorage.setItem("soap_ui_lang", targetLang);
+        }
+      });
+    });
+  }
+
+  function applyFullLanguage() {
+    const tr = T();
+    document.querySelectorAll("[data-set-lang]").forEach(el => {
+      el.classList.toggle("active", el.dataset.setLang === currentLang);
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (tr.ui[key]) el.textContent = tr.ui[key];
+    });
+
+    document.querySelectorAll("#purpose-filters .filter-chip").forEach(btn => {
+      const code = btn.dataset.filter;
+      if (tr.purposes[code]) btn.textContent = tr.purposes[code];
+    });
+
+    if (currentLang === "en") {
+      const enGuides = {
+        face: ["For Facial Cleansing", "Mild olive oil, clay, and herbal soaps. Cleanse pores gently without dryness or tightness.", "Show face soaps →"],
+        body: ["For Body & Shower", "Nourishing scrub soaps with ground coffee, oatmeal, and shea butter for smooth, toned skin.", "Show body soaps →"],
+        hair: ["For Hair (Shampoo Bars)", "Natural castor and burdock oil bars to strengthen roots, add volume, and fight dandruff.", "Show shampoo bars →"],
+        intimate: ["For Intimate Hygiene", "Delicate hypoallergenic formulas with chamomile, bidens decoction, and birch tar.", "Show delicate soaps →"],
+        hands: ["For Frequent Hand Washing", "Protect skin from dryness and cracking even with frequent daily hand washing.", "Show hand soaps →"],
+        kids: ["Kids & Hypoallergenic", "Crafted without essential oils or dyes using oat milk and sweet almond oil for delicate skin.", "Show kids soaps →"]
+      };
+      document.querySelectorAll(".guide-card[data-jump-filter]").forEach(card => {
+        const code = card.dataset.jumpFilter;
+        if (enGuides[code]) {
+          const h3 = card.querySelector("h3");
+          const p = card.querySelector("p");
+          const link = card.querySelector(".guide-link");
+          if (h3) h3.textContent = enGuides[code][0];
+          if (p) p.textContent = enGuides[code][1];
+          if (link) link.textContent = enGuides[code][2];
+        }
+      });
+    }
+
+    const mergedBlocks = { ...(window.SOAP_CONFIG.defaultTextBlocks || {}), ...customBlocks };
+    applyTextBlocks(mergedBlocks);
+
+    applySelectedCity();
+    renderCitiesLists();
+    renderProducts();
+    if (reviewsList.length) renderReviewsList(reviewsList);
+    updateCartUI();
+    ensureEnglishForProducts();
+  }
+
+  function applySelectedCity() {
+    const tr = T();
+    const savedCity = localStorage.getItem("soap_selected_city");
+    const prefixEl = document.getElementById("delivery-prefix-label");
+    if (prefixEl) prefixEl.textContent = tr.deliveryPrefix;
+
+    const cityLabel = document.getElementById("current-city-label");
+    if (cityLabel) {
+      cityLabel.textContent = `${savedCity || tr.defaultCity} (${tr.changeCity})`;
+    }
+
+    const delHint = document.getElementById("city-delivery-hint-text");
+    if (delHint && PAGE_ID === "index") {
+      delHint.textContent = savedCity ? `${tr.deliveryNP} — ${savedCity}` : tr.ui.catalogHint;
+    }
+
+    const checkoutCityInput = document.getElementById("checkout-city-input");
+    if (checkoutCityInput && savedCity && !checkoutCityInput.value) {
+      checkoutCityInput.value = `м. ${savedCity}, Нова Пошта №`;
+    }
+  }
+
+  function applySiteSettings(settings) {
+    if (!settings) return;
+    if (settings.bgImage) {
+      document.body.style.backgroundImage = `url('${settings.bgImage}')`;
+      document.body.classList.add("has-custom-bg");
+    }
+    if (settings.phoneDisplay) {
+      const rawPhone = settings.phoneRaw || settings.phoneDisplay.replace(/[^\d+]/g, "");
+      document.querySelectorAll("[data-site-phone]").forEach(el => {
+        if (rawPhone) el.href = `tel:${rawPhone}`;
+        const span = el.querySelector("span");
+        if (span) span.textContent = settings.phoneDisplay;
+      });
+    }
+    if (settings.telegramUrl) {
+      document.querySelectorAll("[data-site-tg]").forEach(el => {
+        el.href = settings.telegramUrl;
+        if (settings.telegramContact) el.title = `Telegram: ${settings.telegramContact}`;
+      });
+    }
+    if (settings.viberUrl) {
+      document.querySelectorAll("[data-site-vb]").forEach(el => {
+        el.href = settings.viberUrl;
+        if (settings.viberPhone) el.title = `Viber: ${settings.viberPhone}`;
+      });
+    }
+  }
+
+  function applyTextBlocks(blocks) {
+    if (!blocks) return;
+    const suffix = currentLang === "en" ? "EN" : (currentLang === "ru" ? "RU" : "UA");
+    document.querySelectorAll("[data-text-slot]").forEach(el => {
+      const key = el.dataset.textSlot + suffix;
+      if (blocks[key]) {
+        el.textContent = blocks[key];
+      }
+    });
+  }
+
+  function applyPageSEOData(data) {
+    if (!data || currentLang === "en") return;
+    const title = currentLang === "ua" ? data.metaTitleUA : data.metaTitleRU;
+    const desc = currentLang === "ua" ? data.metaDescUA : data.metaDescRU;
+    const h1 = currentLang === "ua" ? data.h1UA : data.h1RU;
+    const delivery = currentLang === "ua" ? data.deliveryUA : data.deliveryRU;
+    const seoRaw = currentLang === "ua" ? data.seoTextUA : data.seoTextRU;
+
+    if (title) document.title = title;
+    if (desc) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute("content", desc);
+    }
+    const h1El = document.getElementById("page-h1");
+    if (h1 && h1El) h1El.textContent = h1;
+
+    const delEl = document.getElementById("city-delivery-hint-text");
+    if (delivery && delEl) delEl.textContent = delivery;
+
+    const seoEl = document.getElementById("seo-dynamic-content");
+    if (seoRaw && seoEl) {
+      const lines = seoRaw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      if (lines.length) {
+        const heading = lines[0];
+        const paragraphs = lines.slice(1).map(p => `<p>${p.replace(/</g, "&lt;")}</p>`).join("");
+        seoEl.innerHTML = `<h2>${heading.replace(/</g, "&lt;")}</h2>${paragraphs}`;
+      }
+    }
+  }
+
+  function renderReviewsList(list) {
+    if (!list || !list.length) return;
+    reviewsList = list;
+    const grid = document.querySelector("#reviews .reviews-grid");
+    if (!grid) return;
+
+    grid.innerHTML = list.map(r => {
+      const author = currentLang === "en" ? (r.authorEN || r.authorUA) : (currentLang === "ru" ? r.authorRU : r.authorUA);
+      const city = currentLang === "en" ? (r.cityEN || r.cityUA) : (currentLang === "ru" ? r.cityRU : r.cityUA);
+      const text = currentLang === "en" ? (r.textEN || r.textUA) : (currentLang === "ru" ? r.textRU : r.textUA);
+      const stars = "★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
+
+      return `
+        <div class="review-card">
+          <div class="review-stars">${stars}</div>
+          <p class="review-text">«${text}»</p>
+          <div class="review-author">
+            <strong>${author}</strong>
+            <span>${city}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function loadLocalFallback() {
+    const localProds = JSON.parse(localStorage.getItem("soap_local_products") || "null");
+    products = localProds || window.SOAP_CONFIG.demoProducts;
+
+    const localRevs = JSON.parse(localStorage.getItem("soap_local_reviews") || "null");
+    reviewsList = localRevs || window.SOAP_CONFIG.demoReviews;
+
+    const localBlocks = JSON.parse(localStorage.getItem("soap_local_text_blocks") || "null");
+    if (localBlocks) customBlocks = localBlocks;
+
+    const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
+    if (localSettings) applySiteSettings(localSettings);
+
+    const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
+    const pageSeo = allLocalSeo[PAGE_ID] || window.SOAP_CONFIG.getDefaultSeoForPage(PAGE_ID);
+    applyPageSEOData(pageSeo);
+
+    applyFullLanguage();
+  }
+
+  async function initFirebase() {
+    const cfg = window.SOAP_CONFIG.firebase;
+    if (!cfg || !cfg.apiKey || typeof firebase === "undefined") {
+      loadLocalFallback();
+      return;
+    }
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(cfg);
+      }
+      db = firebase.firestore();
+      await Promise.all([
+        loadProductsFromDB(),
+        loadPageSEOFromDB(),
+        loadSiteSettingsFromDB(),
+        loadTextBlocksFromDB(),
+        loadReviewsFromDB(),
+        trackVisit()
+      ]);
+      applyFullLanguage();
+    } catch (e) {
+      console.warn("Firebase fallback:", e);
+      loadLocalFallback();
+    }
+  }
+
+  async function loadSiteSettingsFromDB() {
+    if (!db) return;
+    const doc = await db.collection("site_settings").doc("main").get();
+    if (doc.exists) applySiteSettings(doc.data());
+  }
+
+  async function loadTextBlocksFromDB() {
+    if (!db) return;
+    const doc = await db.collection("site_blocks").doc("landing_text").get();
+    if (doc.exists) customBlocks = doc.data();
+  }
+
+  async function loadReviewsFromDB() {
+    if (!db) return;
+    const snap = await db.collection("reviews").orderBy("createdAt", "desc").get();
+    reviewsList = snap.empty ? window.SOAP_CONFIG.demoReviews : snap.docs.map(doc => doc.data());
+  }
+
+  async function loadProductsFromDB() {
+    const snap = await db.collection("products").orderBy("createdAt", "desc").get();
+    products = snap.empty ? window.SOAP_CONFIG.demoProducts : snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  }
+
+  async function loadPageSEOFromDB() {
+    if (!db) return;
+    const doc = await db.collection("pages_seo").doc(PAGE_ID).get();
+    const def = window.SOAP_CONFIG.getDefaultSeoForPage(PAGE_ID);
+    applyPageSEOData(doc.exists ? { ...def, ...doc.data() } : def);
+  }
+
+  async function trackVisit() {
+    if (!db || /bot|crawl|spider|googlebot/i.test(navigator.userAgent)) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const visitKey = "soap_visited_" + today;
+    if (localStorage.getItem(visitKey)) return;
+
+    try {
+      const ref = db.collection("stats_daily").doc(today);
+      await ref.set({
+        date: today,
+        year: today.slice(0, 4),
+        month: today.slice(0, 7),
+        visitors: firebase.firestore.FieldValue.increment(1),
+        [`pages.${PAGE_ID}`]: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true });
+      localStorage.setItem(visitKey, "1");
+    } catch (e) {}
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById("products-grid");
+    const pagBar = document.getElementById("pagination-bar");
+    if (!grid) return;
+
+    const tr = T();
+    const filtered = activeFilter === "all"
+      ? products
+      : products.filter(p => Array.isArray(p.purposes) && p.purposes.includes(activeFilter));
+
+    const perPage = window.SOAP_CONFIG.itemsPerPage || 24;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * perPage;
+    const pageItems = filtered.slice(startIdx, startIdx + perPage);
+
+    grid.innerHTML = pageItems.map(item => {
+      const name = currentLang === "en" ? (item.nameEN || item.nameUA) : (currentLang === "ru" ? item.nameRU : item.nameUA);
+      const desc = currentLang === "en" ? (item.shortDescEN || item.shortDescUA) : (currentLang === "ru" ? item.shortDescRU : item.shortDescUA);
+      const aroma = currentLang === "en" ? (item.aromaEN || item.aromaUA) : (currentLang === "ru" ? item.aromaRU : item.aromaUA);
+      const img = (item.images && item.images[0]) ? item.images[0] : "";
+      const productUrl = `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}${item.slug}.html`;
+      const tagsHtml = (item.purposes || []).slice(0, 3)
+        .map(code => `<span class="mini-tag">${tr.purposes[code] || code}</span>`)
+        .join("");
+
+      return `
+        <article class="product-card">
+          <a href="${productUrl}" class="product-img-link">
+            <img src="${img}" alt="${name}" loading="lazy">
+            <span class="stock-badge ${item.inStock ? "" : "out"}">
+              ${item.inStock ? tr.inStock : tr.outStock}
+            </span>
+          </a>
+          <div class="product-body">
+            <div class="product-tags">${tagsHtml}</div>
+            <h3 class="product-title"><a href="${productUrl}">${name}</a></h3>
+            <p class="product-desc">${desc || ""}</p>
+            <div class="product-meta-line">
+              ${item.weight ? `${tr.weight}: ${item.weight} ${tr.gr}` : ""}
+              ${aroma ? ` • ${aroma}` : ""}
+            </div>
+            <div class="product-footer">
+              <div class="price-box">
+                ${item.oldPrice ? `<span class="old-price">${item.oldPrice} ${tr.currency}</span>` : ""}
+                <span class="current-price">${item.price} ${tr.currency}</span>
+              </div>
+              <button class="buy-btn" data-add-id="${item.id}" ${item.inStock ? "" : "disabled"}>
+                <i data-lucide="shopping-bag" style="width:16px;height:16px;"></i>
+                <span>${tr.buy}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    if (pagBar) {
+      if (totalPages <= 1) {
+        pagBar.innerHTML = "";
+      } else {
+        let buttons = "";
+        for (let i = 1; i <= totalPages; i++) {
+          buttons += `<button class="page-btn ${i === currentPage ? "active" : ""}" data-page-num="${i}">${i}</button>`;
+        }
+        pagBar.innerHTML = buttons;
+      }
+    }
+
+    refreshIcons();
+  }
+
+  function initPagination() {
+    const pagBar = document.getElementById("pagination-bar");
+    if (!pagBar) return;
+    pagBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-page-num]");
+      if (!btn) return;
+      currentPage = Number(btn.dataset.pageNum);
+      renderProducts();
+      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  function initFilters() {
+    const wrap = document.getElementById("purpose-filters");
+    if (!wrap) return;
+    wrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-chip");
+      if (!btn) return;
+      wrap.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      currentPage = 1;
+      renderProducts();
+    });
+  }
+
+  function initExtraSections() {
+    document.querySelectorAll("[data-jump-filter]").forEach(card => {
+      card.onclick = () => {
+        const filterCode = card.dataset.jumpFilter;
+        const wrap = document.getElementById("purpose-filters");
+        if (wrap) {
+          wrap.querySelectorAll(".filter-chip").forEach(b => {
+            b.classList.toggle("active", b.dataset.filter === filterCode);
+          });
+        }
+        activeFilter = filterCode;
+        currentPage = 1;
+        renderProducts();
+        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+      };
+    });
+
+    document.querySelectorAll(".faq-q").forEach(btn => {
+      btn.onclick = () => {
+        btn.closest(".faq-item")?.classList.toggle("open");
+      };
+    });
+  }
+
+  function getCityTitle(c) {
+    if (currentLang === "en") return c.en || c.ua;
+    if (currentLang === "ru") return c.ru;
+    return c.ua;
+  }
+
+  function renderCitiesLists(query = "") {
+    const cities = window.SOAP_CONFIG.cities;
+    const footerList = document.getElementById("footer-cities-list");
+    const modalGrid = document.getElementById("city-modal-grid");
+    const getCityUrl = (slug) => `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}${slug}.html`;
+
+    if (footerList) {
+      footerList.innerHTML = cities.map(c =>
+        `<a href="${getCityUrl(c.slug)}">${getCityTitle(c)}</a>`
+      ).join("");
+    }
+
+    if (modalGrid) {
+      const q = query.trim().toLowerCase();
+      const list = cities.filter(c =>
+        c.ua.toLowerCase().includes(q) || c.ru.toLowerCase().includes(q) || (c.en && c.en.toLowerCase().includes(q))
+      );
+      modalGrid.innerHTML = list.map(c => {
+        const name = getCityTitle(c);
+        return `<a href="${getCityUrl(c.slug)}" data-select-city="${name}">${name}</a>`;
+      }).join("");
+    }
+  }
+
+  function initCities() {
+    const modalGrid = document.getElementById("city-modal-grid");
+    const searchInput = document.getElementById("city-search-input");
+    const customInput = document.getElementById("custom-city-input");
+    const customSaveBtn = document.getElementById("custom-city-save");
+    const overlay = document.getElementById("city-modal-overlay");
+
+    renderCitiesLists();
+
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => renderCitiesLists(e.target.value));
+    }
+
+    if (modalGrid) {
+      modalGrid.addEventListener("click", (e) => {
+        const link = e.target.closest("[data-select-city]");
+        if (link) {
+          localStorage.setItem("soap_selected_city", link.dataset.selectCity);
+        }
+      });
+    }
+
+    function saveCustomCity() {
+      if (!customInput) return;
+      const val = customInput.value.trim();
+      if (!val) return;
+      localStorage.setItem("soap_selected_city", val);
+      const checkoutCityInput = document.getElementById("checkout-city-input");
+      if (checkoutCityInput) {
+        checkoutCityInput.value = `м. ${val}, Нова Пошта №`;
+      }
+      applySelectedCity();
+      overlay?.classList.remove("open");
+    }
+
+    if (customSaveBtn) customSaveBtn.addEventListener("click", saveCustomCity);
+    if (customInput) {
+      customInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveCustomCity();
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-open-city-modal]").forEach(btn => {
+      btn.addEventListener("click", () => overlay && overlay.classList.add("open"));
+    });
+    document.querySelectorAll("[data-close-city-modal]").forEach(btn => {
+      btn.addEventListener("click", () => overlay && overlay.classList.remove("open"));
+    });
+  }
+
+  function saveCart() {
+    localStorage.setItem("soap_cart", JSON.stringify(cart));
+    updateCartUI();
+  }
+
+  function addToCart(id) {
+    const item = products.find(p => p.id === id);
+    if (!item) return;
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        id: item.id,
+        nameUA: item.nameUA,
+        nameRU: item.nameRU,
+        nameEN: item.nameEN || item.nameUA,
+        price: item.price,
+        image: (item.images && item.images[0]) || "",
+        qty: 1
+      });
+    }
+    saveCart();
+    openCart();
+  }
+
+  function updateCartUI() {
+    const tr = T();
+    const count = cart.reduce((sum, item) => sum + item.qty, 0);
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    document.querySelectorAll(".cart-badge").forEach(el => el.textContent = count);
+    const totalEl = document.getElementById("cart-total-sum");
+    if (totalEl) totalEl.textContent = `${total} ${tr.currency}`;
+
+    const itemsBox = document.getElementById("cart-items-box");
+    if (!itemsBox) return;
+
+    if (!cart.length) {
+      itemsBox.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:30px;">${tr.emptyCart}</p>`;
+      return;
+    }
+
+    itemsBox.innerHTML = cart.map((item, idx) => {
+      const title = currentLang === "en" ? (item.nameEN || item.nameUA) : (currentLang === "ru" ? item.nameRU : item.nameUA);
+      return `
+        <div class="cart-item">
+          <img src="${item.image}" alt="">
+          <div class="cart-item-info">
+            <div class="cart-item-title">${title}</div>
+            <div style="font-size:0.9rem;color:var(--primary);font-weight:700;">${item.price * item.qty} ${tr.currency}</div>
+            <div class="cart-qty">
+              <button data-cart-dec="${idx}">−</button>
+              <span>${item.qty}</span>
+              <button data-cart-inc="${idx}">+</button>
+              <button data-cart-del="${idx}" style="margin-left:8px;color:var(--danger);">✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openCart() {
+    applySelectedCity();
+    document.getElementById("cart-drawer")?.classList.add("open");
+    document.getElementById("cart-backdrop")?.classList.add("open");
+  }
+
+  function closeCart() {
+    document.getElementById("cart-drawer")?.classList.remove("open");
+    document.getElementById("cart-backdrop")?.classList.remove("open");
+  }
+
+  function initCartEvents() {
+    document.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-add-id]");
+      if (addBtn) addToCart(addBtn.dataset.addId);
+
+      if (e.target.closest("[data-open-cart]")) openCart();
+      if (e.target.closest("[data-close-cart]")) closeCart();
+
+      const dec = e.target.closest("[data-cart-dec]");
+      if (dec) {
+        const i = Number(dec.dataset.cartDec);
+        if (cart[i].qty > 1) cart[i].qty -= 1;
+        else cart.splice(i, 1);
+        saveCart();
+      }
+
+      const inc = e.target.closest("[data-cart-inc]");
+      if (inc) {
+        cart[Number(inc.dataset.cartInc)].qty += 1;
+        saveCart();
+      }
+
+      const del = e.target.closest("[data-cart-del]");
+      if (del) {
+        cart.splice(Number(del.dataset.cartDel), 1);
+        saveCart();
+      }
+    });
+
+    const form = document.getElementById("checkout-form");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!cart.length) return;
+
+        const formData = new FormData(form);
+        const order = {
+          customerName: formData.get("name"),
+          phone: formData.get("phone"),
+          city: formData.get("city"),
+          comment: formData.get("comment") || "",
+          items: cart,
+          total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+          page: PAGE_ID,
+          lang: currentLang,
+          status: "new",
+          createdAt: new Date().toISOString()
+        };
+
+        if (db) {
+          try {
+            await db.collection("orders").add(order);
+          } catch (err) {
+            console.error("Order DB save error:", err);
+          }
+        } else {
+          const localOrders = JSON.parse(localStorage.getItem("soap_local_orders") || "[]");
+          localOrders.unshift(order);
+          localStorage.setItem("soap_local_orders", JSON.stringify(localOrders));
+        }
+
+        const ejs = window.SOAP_CONFIG.emailjs;
+        const recipients = window.SOAP_CONFIG.orderEmails || ["olegkarpov078@gmail.com", "Novikov666kherson@gmail.com"];
+        if (ejs && ejs.publicKey && typeof emailjs !== "undefined") {
+          const itemsText = order.items
+            .map(i => `${i.nameUA} x ${i.qty} шт. = ${i.price * i.qty} грн`)
+            .join("\n");
+
+          for (const emailAddr of recipients) {
+            try {
+              await emailjs.send(ejs.serviceId, ejs.templateId, {
+                to_email: emailAddr,
+                customer_name: order.customerName,
+                customer_phone: order.phone,
+                customer_city: order.city,
+                order_items: itemsText,
+                order_total: order.total + " грн",
+                comment: order.comment
+              }, ejs.publicKey);
+            } catch (err) {
+              console.error("EmailJS error for " + emailAddr + ":", err);
+            }
+          }
+        }
+
+        cart = [];
+        saveCart();
+        form.reset();
+        closeCart();
+        alert(T().orderSent);
+      });
+    }
+  }
+
+  function initMobileMenu() {
+    const btn = document.getElementById("burger-btn");
+    const nav = document.getElementById("main-nav");
+    if (btn && nav) {
+      btn.addEventListener("click", () => nav.classList.toggle("open"));
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    refreshIcons();
+    initLanguageSwitcher();
+    initFilters();
+    initExtraSections();
+    initPagination();
+    initCities();
+    initCartEvents();
+    initMobileMenu();
+    initFirebase();
+  });
+})();

@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Админ-панель — Мастерская Олега Карпова</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #f2ede2;
+      --white: #ffffff;
+      --soft: #e6decb;
+      --primary: #1b4d32;
+      --primary-hover: #133824;
+      --accent: #d9822b;
+      --text: #141815;
+      --muted: #556058;
+      --border: #cfc4ae;
+      --danger: #c93838;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Экран входа */
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .login-card { background: var(--white); border: 1.5px solid var(--border); border-radius: 18px; padding: 32px 26px; width: 100%; max-width: 400px; box-shadow: 0 16px 40px rgba(0,0,0,0.1); text-align: center; }
+    .login-icon { width: 54px; height: 54px; border-radius: 14px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .login-card h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .login-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
+    .field { margin-bottom: 14px; text-align: left; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 700; }
+    .char-counter { font-size: 0.76rem; font-weight: 700; color: var(--muted); background: var(--bg); padding: 2px 7px; border-radius: 6px; }
+    .char-counter.warn { color: #b85d00; background: #fff0d6; }
+    .char-counter.limit { color: var(--danger); background: #fde8e8; }
+    .field-hint { display: block; font-size: 0.77rem; color: var(--muted); margin-top: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.94rem; background: #fff; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); }
+
+    .block-group { background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+    .block-group-title { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+
+    .show-pass-label {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.86rem !important;
+      font-weight: 600 !important;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .show-pass-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 10px; border: none; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: 0.2s; }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Рабочая область админки */
+    .admin-app { display: none; min-height: 100vh; }
+    .admin-header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 50; }
+    .admin-header h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .admin-layout { display: grid; grid-template-columns: 245px 1fr; max-width: 1360px; margin: 0 auto; gap: 20px; padding: 20px 16px; }
+    .sidebar { display: flex; flex-direction: column; gap: 6px; }
+    .tab-btn { background: var(--white); border: 1.5px solid var(--border); padding: 12px 14px; border-radius: 11px; text-align: left; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 9px; color: var(--text); transition: 0.18s; }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { display: none; background: var(--white); border: 1.5px solid var(--border); border-radius: 16px; padding: 22px; }
+    .panel.active { display: block; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1.5px solid var(--border); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .checkbox-grid label { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 0.88rem; cursor: pointer; margin: 0; }
+
+    .admin-product-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .admin-product-left { display: flex; align-items: center; gap: 12px; }
+    .admin-product-left img { width: 58px; height: 58px; border-radius: 9px; object-fit: cover; background: var(--soft); }
+
+    .photo-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .photo-thumb { position: relative; width: 100px; height: 100px; border-radius: 10px; overflow: hidden; border: 2px solid var(--border); }
+    .photo-thumb.main { border-color: var(--primary); }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-actions { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.72); display: flex; justify-content: space-around; padding: 3px; }
+    .photo-actions button { background: none; border: none; color: #fff; font-size: 0.72rem; cursor: pointer; font-weight: 700; }
+
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat-box { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-box span { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .stat-box strong { display: block; font-size: 1.65rem; color: var(--primary); margin-top: 4px; }
+
+    .local-notice { background: #fff8e6; border: 1.5px solid #e6c675; color: #5c4308; padding: 11px 15px; border-radius: 11px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
+
+    @media (max-width: 860px) {
+      .admin-layout { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+      .tab-btn { white-space: nowrap; }
+      .grid-2, .grid-3, .checkbox-grid, .stat-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Экран входа -->
+  <div class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <div class="login-icon"><i data-lucide="lock"></i></div>
+      <h1>Вход в админ-панель</h1>
+      <p>Мастерская натурального мыла Олега Карпова</p>
+      <div class="field">
+        <label for="admin-pass-input">Пароль администратора</label>
+        <input type="password" id="admin-pass-input" placeholder="Введите пароль..." autocomplete="current-password" required>
+        <label class="show-pass-label">
+          <input type="checkbox" id="toggle-pass-checkbox">
+          <span>Показать пароль</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+      <p id="login-error" style="color:var(--danger);font-weight:700;margin-top:10px;display:none;">Неверный пароль! Проверьте раскладку и регистр букв.</p>
+    </form>
+  </div>
+
+  <!-- 2. Основной интерфейс админки -->
+  <div class="admin-app" id="admin-app">
+    <header class="admin-header">
+      <h2><i data-lucide="leaf"></i> Админ-панель — Мыло Олега Карпова</h2>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm">Открыть сайт ↗</a>
+        <button class="btn btn-danger btn-sm" id="logout-btn">Выйти</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="sidebar">
+        <button class="tab-btn active" data-tab="products"><i data-lucide="package"></i> Товары (Мыло)</button>
+        <button class="tab-btn" data-tab="reviews"><i data-lucide="message-square"></i> Отзывы</button>
+        <button class="tab-btn" data-tab="blocks"><i data-lucide="layout-template"></i> Блоки главной</button>
+        <button class="tab-btn" data-tab="seo"><i data-lucide="map-pin"></i> SEO городов (24)</button>
+        <button class="tab-btn" data-tab="orders"><i data-lucide="shopping-bag"></i> Заказы</button>
+        <button class="tab-btn" data-tab="stats"><i data-lucide="bar-chart-2"></i> Статистика</button>
+        <button class="tab-btn" data-tab="settings"><i data-lucide="settings"></i> Фон и Настройки</button>
+      </aside>
+
+      <main>
+        <div class="local-notice" id="local-mode-banner">
+          <strong>Локальный режим (без Firebase):</strong> сейчас ключи базы данных в <code>js/config.js</code> не заполнены. Все изменения (включая автоперевод на английский EN) сохраняются прямо в вашем браузере и сразу применяются на витрине <code>index.html</code>.
+        </div>
+
+        <!-- ВКЛАДКА 1: ТОВАРЫ -->
+        <section class="panel active" id="tab-products">
+          <div class="panel-head">
+            <h3>Каталог мыла (автоперевод на EN при сохранении)</h3>
+            <button class="btn btn-primary" id="new-product-btn">+ Добавить новый сорт</button>
+          </div>
+
+          <form id="product-form" style="display:none;background:var(--bg);padding:18px;border-radius:14px;border:1.5px solid var(--border);margin-bottom:22px;">
+            <input type="hidden" id="prod-id">
+            <h4 id="prod-form-title" style="margin-bottom:14px;">Новый сорт мыла</h4>
+
+            <div class="grid-2">
+              <div class="field"><label>Название на украинском (UA) *</label><input type="text" id="prod-name-ua" maxlength="60" required><span class="field-hint">Оптимально до 45 символов. Английская версия создастся автоматически при сохранении.</span></div>
+              <div class="field"><label>Название на русском (RU) *</label><input type="text" id="prod-name-ru" maxlength="60" required><span class="field-hint">Оптимально до 45 символов.</span></div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field"><label>Цена (грн) *</label><input type="number" id="prod-price" required></div>
+              <div class="field"><label>Старая цена (если акция)</label><input type="number" id="prod-old-price"></div>
+              <div class="field"><label>Вес (г)</label><input type="number" id="prod-weight" value="110"></div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label>Наличие</label>
+                <select id="prod-stock">
+                  <option value="true">В наличии</option>
+                  <option value="false">Закончилось</option>
+                </select>
+              </div>
+              <div class="field"><label>Срок годности (UA)</label><input type="text" id="prod-shelf-ua" value="12 місяців" maxlength="30"></div>
+              <div class="field"><label>Срок годности (RU)</label><input type="text" id="prod-shelf-ru" value="12 месяцев" maxlength="30"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Аромат (UA)</label><input type="text" id="prod-aroma-ua" maxlength="60" placeholder="Например: Квітковий лавандовий"></div>
+              <div class="field"><label>Аромат (RU)</label><input type="text" id="prod-aroma-ru" maxlength="60" placeholder="Например: Цветочный лавандовый"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Основные компоненты (UA)</label><input type="text" id="prod-comp-ua" maxlength="120" placeholder="Ефірна олія лаванди, оливкова олія..."></div>
+              <div class="field"><label>Основные компоненты (RU)</label><input type="text" id="prod-comp-ru" maxlength="120" placeholder="Эфирное масло лаванды, оливковое масло..."></div>
+            </div>
+
+            <div class="field">
+              <label>Назначение (можно выбрать несколько):</label>
+              <div class="checkbox-grid" id="prod-purposes">
+                <label><input type="checkbox" value="body" checked> Для тела</label>
+                <label><input type="checkbox" value="face"> Для лица</label>
+                <label><input type="checkbox" value="hands"> Для рук</label>
+                <label><input type="checkbox" value="hair"> Для волос</label>
+                <label><input type="checkbox" value="intimate"> Для интимной гигиены</label>
+                <label><input type="checkbox" value="kids"> Детское</label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Тип кожи (UA)</label><input type="text" id="prod-skin-ua" value="Для всіх типів шкіри" maxlength="55"></div>
+              <div class="field"><label>Тип кожи (RU)</label><input type="text" id="prod-skin-ru" value="Для всех типов кожи" maxlength="55"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Краткое описание для карточки (UA)</label><textarea id="prod-short-ua" rows="2" maxlength="140"></textarea><span class="field-hint">До 140 символов — помещается в карточку каталога без обрезки.</span></div>
+              <div class="field"><label>Краткое описание для карточки (RU)</label><textarea id="prod-short-ru" rows="2" maxlength="140"></textarea><span class="field-hint">До 140 символов.</span></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Полное описание и состав для страницы товара (UA)</label><textarea id="prod-full-ua" rows="4" maxlength="1500"></textarea></div>
+              <div class="field"><label>Полное описание и состав для страницы товара (RU)</label><textarea id="prod-full-ru" rows="4" maxlength="1500"></textarea></div>
+            </div>
+
+            <div class="field">
+              <label>Фотографии товара (автоматически сжимаются для быстрой загрузки)</label>
+              <input type="file" id="prod-photo-input" accept="image/*" multiple>
+              <div class="photo-list" id="prod-photo-list"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button type="submit" class="btn btn-primary" id="save-prod-submit-btn">Сохранить товар (UA + RU + авто EN)</button>
+              <button type="button" class="btn btn-outline" id="cancel-prod-btn">Отмена</button>
+            </div>
+          </form>
+
+          <div id="admin-products-list"></div>
+        </section>
+
+        <!-- ВКЛАДКА 2: УПРАВЛЕНИЕ ОТЗЫВАМИ -->
+        <section class="panel" id="tab-reviews">
+          <div class="panel-head">
+            <h3>Отзывы клиентов на сайте</h3>
+            <button class="btn btn-primary" id="new-review-btn">+ Добавить отзыв</button>
+          </div>
+
+          <form id="review-form" style="display:none;background:var(--bg);padding:18px;border-radius:14px;border:1.5px solid var(--border);margin-bottom:20px;">
+            <input type="hidden" id="rev-id">
+            <h4 id="rev-form-title" style="margin-bottom:12px;">Новый отзыв</h4>
+            <div class="grid-3">
+              <div class="field"><label>Имя клиента (UA) *</label><input type="text" id="rev-author-ua" maxlength="35" placeholder="Олена К." required></div>
+              <div class="field"><label>Имя клиента (RU) *</label><input type="text" id="rev-author-ru" maxlength="35" placeholder="Елена К." required></div>
+              <div class="field">
+                <label>Оценка (звезд)</label>
+                <select id="rev-rating">
+                  <option value="5" selected>5 звезд (★★★★★)</option>
+                  <option value="4">4 звезды (★★★★)</option>
+                  <option value="3">3 звезды (★★★)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Город (UA)</label><input type="text" id="rev-city-ua" maxlength="30" placeholder="м. Одеса"></div>
+              <div class="field"><label>Город (RU)</label><input type="text" id="rev-city-ru" maxlength="30" placeholder="г. Одесса"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Текст отзыва (UA) *</label><textarea rows="3" id="rev-text-ua" maxlength="320" required></textarea><span class="field-hint">До 320 символов. Английский перевод создастся автоматически при сохранении.</span></div>
+              <div class="field"><label>Текст отзыва (RU) *</label><textarea rows="3" id="rev-text-ru" maxlength="320" required></textarea><span class="field-hint">До 320 символов.</span></div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary" id="save-rev-submit-btn">Сохранить отзыв (UA + RU + авто EN)</button>
+              <button type="button" class="btn btn-outline" id="cancel-rev-btn">Отмена</button>
+            </div>
+          </form>
+
+          <div id="admin-reviews-list"></div>
+        </section>
+
+        <!-- ВКЛАДКА 3: РЕДАКТИРОВАНИЕ БЛОКОВ ГЛАВНОЙ -->
+        <section class="panel" id="tab-blocks">
+          <div class="panel-head">
+            <h3>Тексты блоков главной страницы (UA / RU + авто EN)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="reset-blocks-btn">Сбросить к стандартным</button>
+              <button class="btn btn-primary" id="save-blocks-btn">Сохранить все блоки</button>
+            </div>
+          </div>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:16px;">Редактируется только чистый текст — разметку сайта случайно сломать невозможно. При сохранении изменённые тексты автоматически переводятся и для кнопки EN.</p>
+
+          <div class="block-group">
+            <div class="block-group-title"><i data-lucide="sparkles"></i> 1. Первый экран (верхний баннер)</div>
+            <div class="grid-2">
+              <div class="field"><label>Зеленая плашка над заголовком (UA)</label><input type="text" data-text-key="heroBadgeUA" maxlength="55"><span class="field-hint">Короткая фраза в 1 строку (до 55 символов).</span></div>
+              <div class="field"><label>Зеленая плашка над заголовком (RU)</label><input type="text" data-text-key="heroBadgeRU" maxlength="55"><span class="field-hint">Короткая фраза в 1 строку (до 55 символов).</span></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Описание под главным заголовком (UA)</label><textarea rows="3" data-text-key="heroSubtitleUA" maxlength="230"></textarea><span class="field-hint">2–3 предложения под названием магазина (до 230 символов).</span></div>
+              <div class="field"><label>Описание под главным заголовком (RU)</label><textarea rows="3" data-text-key="heroSubtitleRU" maxlength="230"></textarea><span class="field-hint">2–3 предложения под названием магазина (до 230 символов).</span></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Заголовок на баннере справа (UA)</label><input type="text" data-text-key="heroCardTitleUA" maxlength="45"><span class="field-hint">До 45 символов.</span></div>
+              <div class="field"><label>Заголовок на баннере справа (RU)</label><input type="text" data-text-key="heroCardTitleRU" maxlength="45"><span class="field-hint">До 45 символов.</span></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Подпись на баннере справа (UA)</label><input type="text" data-text-key="heroCardSubUA" maxlength="65"><span class="field-hint">Перечисление популярных сортов (до 65 символов).</span></div>
+              <div class="field"><label>Подпись на баннере справа (RU)</label><input type="text" data-text-key="heroCardSubRU" maxlength="65"><span class="field-hint">Перечисление популярных сортов (до 65 символов).</span></div>
+            </div>
+          </div>
+
+          <div class="block-group">
+            <div class="block-group-title"><i data-lucide="award"></i> 2. Полоса 4 преимуществ под баннером</div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 1 — Заголовок (UA)</label><input type="text" data-text-key="feat1TitleUA" maxlength="28"></div>
+              <div class="field"><label>Преимущество 1 — Заголовок (RU)</label><input type="text" data-text-key="feat1TitleRU" maxlength="28"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 1 — Подпись (UA)</label><input type="text" data-text-key="feat1SubUA" maxlength="55"></div>
+              <div class="field"><label>Преимущество 1 — Подпись (RU)</label><input type="text" data-text-key="feat1SubRU" maxlength="55"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 2 — Заголовок (UA)</label><input type="text" data-text-key="feat2TitleUA" maxlength="28"></div>
+              <div class="field"><label>Преимущество 2 — Заголовок (RU)</label><input type="text" data-text-key="feat2TitleRU" maxlength="28"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 2 — Подпись (UA)</label><input type="text" data-text-key="feat2SubUA" maxlength="55"></div>
+              <div class="field"><label>Преимущество 2 — Подпись (RU)</label><input type="text" data-text-key="feat2SubRU" maxlength="55"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 3 — Заголовок (UA)</label><input type="text" data-text-key="feat3TitleUA" maxlength="28"></div>
+              <div class="field"><label>Преимущество 3 — Заголовок (RU)</label><input type="text" data-text-key="feat3TitleRU" maxlength="28"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 3 — Подпись (UA)</label><input type="text" data-text-key="feat3SubUA" maxlength="55"></div>
+              <div class="field"><label>Преимущество 3 — Подпись (RU)</label><input type="text" data-text-key="feat3SubRU" maxlength="55"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 4 — Заголовок (UA)</label><input type="text" data-text-key="feat4TitleUA" maxlength="28"></div>
+              <div class="field"><label>Преимущество 4 — Заголовок (RU)</label><input type="text" data-text-key="feat4TitleRU" maxlength="28"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Преимущество 4 — Подпись (UA)</label><input type="text" data-text-key="feat4SubUA" maxlength="55"></div>
+              <div class="field"><label>Преимущество 4 — Подпись (RU)</label><input type="text" data-text-key="feat4SubRU" maxlength="55"></div>
+            </div>
+          </div>
+
+          <div class="block-group">
+            <div class="block-group-title"><i data-lucide="sliders"></i> 3. Блок «Подберите мыло под задачи»</div>
+            <div class="grid-2">
+              <div class="field"><label>Заголовок секции (UA)</label><input type="text" data-text-key="guideTitleUA" maxlength="55"></div>
+              <div class="field"><label>Заголовок секции (RU)</label><input type="text" data-text-key="guideTitleRU" maxlength="55"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Подзаголовок секции (UA)</label><input type="text" data-text-key="guideSubUA" maxlength="120"></div>
+              <div class="field"><label>Подзаголовок секции (RU)</label><input type="text" data-text-key="guideSubRU" maxlength="120"></div>
+            </div>
+          </div>
+
+          <div class="block-group">
+            <div class="block-group-title"><i data-lucide="flame"></i> 4. Блок «Как создается каждый брусок» (4 этапа)</div>
+            <div class="grid-2">
+              <div class="field"><label>Заголовок секции (UA)</label><input type="text" data-text-key="procTitleUA" maxlength="55"></div>
+              <div class="field"><label>Заголовок секции (RU)</label><input type="text" data-text-key="procTitleRU" maxlength="55"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Подзаголовок секции (UA)</label><input type="text" data-text-key="procSubUA" maxlength="130"></div>
+              <div class="field"><label>Подзаголовок секции (RU)</label><input type="text" data-text-key="procSubRU" maxlength="130"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 1 — Заголовок (UA)</label><input type="text" data-text-key="step1TitleUA" maxlength="38"></div>
+              <div class="field"><label>Этап 1 — Заголовок (RU)</label><input type="text" data-text-key="step1TitleRU" maxlength="38"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 1 — Описание (UA)</label><textarea rows="2" data-text-key="step1TextUA" maxlength="165"></textarea></div>
+              <div class="field"><label>Этап 1 — Описание (RU)</label><textarea rows="2" data-text-key="step1TextRU" maxlength="165"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 2 — Заголовок (UA)</label><input type="text" data-text-key="step2TitleUA" maxlength="38"></div>
+              <div class="field"><label>Этап 2 — Заголовок (RU)</label><input type="text" data-text-key="step2TitleRU" maxlength="38"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 2 — Описание (UA)</label><textarea rows="2" data-text-key="step2TextUA" maxlength="165"></textarea></div>
+              <div class="field"><label>Этап 2 — Описание (RU)</label><textarea rows="2" data-text-key="step2TextRU" maxlength="165"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 3 — Заголовок (UA)</label><input type="text" data-text-key="step3TitleUA" maxlength="38"></div>
+              <div class="field"><label>Этап 3 — Заголовок (RU)</label><input type="text" data-text-key="step3TitleRU" maxlength="38"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 3 — Описание (UA)</label><textarea rows="2" data-text-key="step3TextUA" maxlength="165"></textarea></div>
+              <div class="field"><label>Этап 3 — Описание (RU)</label><textarea rows="2" data-text-key="step3TextRU" maxlength="165"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 4 — Заголовок (UA)</label><input type="text" data-text-key="step4TitleUA" maxlength="38"></div>
+              <div class="field"><label>Этап 4 — Заголовок (RU)</label><input type="text" data-text-key="step4TitleRU" maxlength="38"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Этап 4 — Описание (UA)</label><textarea rows="2" data-text-key="step4TextUA" maxlength="165"></textarea></div>
+              <div class="field"><label>Этап 4 — Описание (RU)</label><textarea rows="2" data-text-key="step4TextRU" maxlength="165"></textarea></div>
+            </div>
+          </div>
+
+          <div class="block-group">
+            <div class="block-group-title"><i data-lucide="gift"></i> 5. Зеленый баннер «Подарочные наборы»</div>
+            <div class="grid-2">
+              <div class="field"><label>Заголовок баннера (UA)</label><input type="text" data-text-key="giftTitleUA" maxlength="55"></div>
+              <div class="field"><label>Заголовок баннера (RU)</label><input type="text" data-text-key="giftTitleRU" maxlength="55"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Описание подарочных наборов (UA)</label><textarea rows="3" data-text-key="giftTextUA" maxlength="250"></textarea></div>
+              <div class="field"><label>Описание подарочных наборов (RU)</label><textarea rows="3" data-text-key="giftTextRU" maxlength="250"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Название бокса справа (UA)</label><input type="text" data-text-key="giftBoxTitleUA" maxlength="45"></div>
+              <div class="field"><label>Название бокса справа (RU)</label><input type="text" data-text-key="giftBoxTitleRU" maxlength="45"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Подпись под боксом справа (UA)</label><input type="text" data-text-key="giftBoxSubUA" maxlength="75"></div>
+              <div class="field"><label>Подпись под боксом справа (RU)</label><input type="text" data-text-key="giftBoxSubRU" maxlength="75"></div>
+            </div>
+          </div>
+
+          <div class="block-group">
+            <div class="block-group-title"><i data-lucide="help-circle"></i> 6. Частые вопросы покупателей (FAQ)</div>
+            <div class="grid-2">
+              <div class="field"><label>Заголовок блока вопросов (UA)</label><input type="text" data-text-key="faqTitleUA" maxlength="50"></div>
+              <div class="field"><label>Заголовок блока вопросов (RU)</label><input type="text" data-text-key="faqTitleRU" maxlength="50"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Вопрос 1 (UA)</label><input type="text" data-text-key="faq1QUA" maxlength="90"></div>
+              <div class="field"><label>Вопрос 1 (RU)</label><input type="text" data-text-key="faq1QRU" maxlength="90"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Ответ 1 (UA)</label><textarea rows="2" data-text-key="faq1AUA" maxlength="280"></textarea></div>
+              <div class="field"><label>Ответ 1 (RU)</label><textarea rows="2" data-text-key="faq1ARU" maxlength="280"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Вопрос 2 (UA)</label><input type="text" data-text-key="faq2QUA" maxlength="90"></div>
+              <div class="field"><label>Вопрос 2 (RU)</label><input type="text" data-text-key="faq2QRU" maxlength="90"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Ответ 2 (UA)</label><textarea rows="2" data-text-key="faq2AUA" maxlength="280"></textarea></div>
+              <div class="field"><label>Ответ 2 (RU)</label><textarea rows="2" data-text-key="faq2ARU" maxlength="280"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Вопрос 3 (UA)</label><input type="text" data-text-key="faq3QUA" maxlength="90"></div>
+              <div class="field"><label>Вопрос 3 (RU)</label><input type="text" data-text-key="faq3QRU" maxlength="90"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Ответ 3 (UA)</label><textarea rows="2" data-text-key="faq3AUA" maxlength="280"></textarea></div>
+              <div class="field"><label>Ответ 3 (RU)</label><textarea rows="2" data-text-key="faq3ARU" maxlength="280"></textarea></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Вопрос 4 (UA)</label><input type="text" data-text-key="faq4QUA" maxlength="90"></div>
+              <div class="field"><label>Вопрос 4 (RU)</label><input type="text" data-text-key="faq4QRU" maxlength="90"></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Ответ 4 (UA)</label><textarea rows="2" data-text-key="faq4AUA" maxlength="280"></textarea></div>
+              <div class="field"><label>Ответ 4 (RU)</label><textarea rows="2" data-text-key="faq4ARU" maxlength="280"></textarea></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ВКЛАДКА 4: SEO ТЕКСТЫ ДЛЯ 24 ГОРОДОВ -->
+        <section class="panel" id="tab-seo">
+          <div class="panel-head">
+            <h3>Уникальные SEO-тексты для городов и главной</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="reset-seo-btn">Сбросить для этой страницы</button>
+              <button class="btn btn-primary" id="save-seo-btn">Сохранить SEO страницы</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Выберите страницу для редактирования:</label>
+            <select id="seo-page-select"></select>
+          </div>
+
+          <div class="grid-2">
+            <div class="field"><label>Meta Title для Google (UA)</label><input type="text" id="seo-title-ua" maxlength="75"><span class="field-hint">Рекомендация Google: до 65–75 символов.</span></div>
+            <div class="field"><label>Meta Title для Google (RU)</label><input type="text" id="seo-title-ru" maxlength="75"><span class="field-hint">Рекомендация Google: до 65–75 символов.</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Meta Description для Google (UA)</label><textarea rows="2" id="seo-desc-ua" maxlength="170"></textarea></div>
+            <div class="field"><label>Meta Description для Google (RU)</label><textarea rows="2" id="seo-desc-ru" maxlength="170"></textarea></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Главный заголовок H1 на странице (UA)</label><input type="text" id="seo-h1-ua" maxlength="65"></div>
+            <div class="field"><label>Главный заголовок H1 на странице (RU)</label><input type="text" id="seo-h1-ru" maxlength="65"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Плашка доставки Новой Почтой (UA)</label><input type="text" id="seo-del-ua" maxlength="65"></div>
+            <div class="field"><label>Плашка доставки Новой Почтой (RU)</label><input type="text" id="seo-del-ru" maxlength="65"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Уникальный SEO-текст внизу страницы (UA)</label><textarea rows="7" id="seo-text-ua" maxlength="2500"></textarea></div>
+            <div class="field"><label>Уникальный SEO-текст внизу страницы (RU)</label><textarea rows="7" id="seo-text-ru" maxlength="2500"></textarea></div>
+          </div>
+        </section>
+
+        <!-- ВКЛАДКА 5: ЗАКАЗЫ -->
+        <section class="panel" id="tab-orders">
+          <div class="panel-head">
+            <h3>Заказы с сайта (дублируются на olegkarpov078@gmail.com и Novikov666kherson@gmail.com)</h3>
+            <button class="btn btn-outline btn-sm" id="refresh-orders-btn">Обновить список</button>
+          </div>
+          <div id="orders-list"></div>
+        </section>
+
+        <!-- ВКЛАДКА 6: СТАТИСТИКА ПОСЕЩЕНИЙ -->
+        <section class="panel" id="tab-stats">
+          <div class="panel-head">
+            <h3>Статистика посещений сайта</h3>
+            <div style="display:flex;gap:8px;">
+              <input type="month" id="stats-month-picker" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;">
+              <button class="btn btn-outline btn-sm" id="load-stats-btn">Показать</button>
+            </div>
+          </div>
+          <div class="stat-cards">
+            <div class="stat-box"><span>За сегодня</span><strong id="stat-today">0</strong></div>
+            <div class="stat-box"><span>За вчера</span><strong id="stat-yesterday">0</strong></div>
+            <div class="stat-box"><span>За выбранный месяц</span><strong id="stat-month">0</strong></div>
+            <div class="stat-box"><span>За весь выбранный год</span><strong id="stat-year">0</strong></div>
+          </div>
+          <div id="stats-details-table"></div>
+        </section>
+
+        <!-- ВКЛАДКА 7: ФОН САЙТА, КОНТАКТЫ И GITHUB API -->
+        <section class="panel" id="tab-settings">
+          <div class="panel-head">
+            <h3>Фон сайта, контакты и автогенерация страниц</h3>
+            <button class="btn btn-primary" id="save-settings-btn">Сохранить настройки</button>
+          </div>
+
+          <div class="field" style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);">
+            <label>Фоновое изображение сайта (можно загрузить фото или удалить фон):</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+              <input type="file" id="bg-upload-input" accept="image/*">
+              <button type="button" class="btn btn-danger btn-sm" id="remove-bg-btn">Удалить фон сайту</button>
+            </div>
+            <div id="bg-preview-box" style="margin-top:10px;"></div>
+          </div>
+
+          <h4 style="margin:14px 0 10px;">Контакты и мессенджеры на сайте</h4>
+          <div class="grid-2">
+            <div class="field">
+              <label>Основной телефон на сайте</label>
+              <input type="text" id="set-phone-disp" maxlength="25" placeholder="+38 (097) 123-45-67">
+            </div>
+            <div class="field">
+              <label>Номер для Viber (в формате +380...)</label>
+              <input type="text" id="set-vb-phone" maxlength="20" placeholder="+380971234567">
+            </div>
+          </div>
+          <div class="field">
+            <label>Номер телефона или @ник для Telegram (например: +380971234567 или @olegkarpov)</label>
+            <input type="text" id="set-tg-contact" maxlength="40" placeholder="+380971234567 или @olegkarpov">
+          </div>
+
+          <hr style="border:none;border-top:1.5px solid var(--border);margin:18px 0;">
+          <h4 style="margin-bottom:8px;">GitHub API (для автоматического создания отдельных HTML-страниц товаров и sitemap.xml)</h4>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Сохраняется в защищенной базе данных и доступно только после входа по паролю.</p>
+          <div class="grid-3">
+            <div class="field"><label>GitHub Логин (Owner)</label><input type="text" id="gh-owner" placeholder="username"></div>
+            <div class="field"><label>Название репозитория (Repo)</label><input type="text" id="gh-repo" placeholder="soap-shop"></div>
+            <div class="field"><label>Personal Access Token</label><input type="password" id="gh-token" placeholder="ghp_..."></div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="button" class="btn btn-outline" id="backup-json-btn">📥 Скачать резервную копию базы (JSON)</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    (function () {
+      if (window.lucide) lucide.createIcons();
+
+      // Функция автоматического перевода текста на английский (UK -> EN с резервным RU -> EN)
+      async function autoTranslateToEN(textUA, textRU) {
+        const srcText = (textUA || textRU || "").trim();
+        const srcLang = textUA && textUA.trim() ? "uk" : "ru";
+        if (!srcText) return "";
+
+        try {
+          const url1 = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${srcLang}&tl=en&dt=t&q=${encodeURIComponent(srcText)}`;
+          const res1 = await fetch(url1);
+          if (res1.ok) {
+            const json1 = await res1.json();
+            if (Array.isArray(json1) && Array.isArray(json1[0])) {
+              const translated = json1[0].map(part => part[0]).join("");
+              if (translated) return translated;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const url2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(srcText.slice(0, 480))}&langpair=${srcLang}|en`;
+          const res2 = await fetch(url2);
+          if (res2.ok) {
+            const json2 = await res2.json();
+            if (json2?.responseData?.translatedText) {
+              return json2.responseData.translatedText;
+            }
+          }
+        } catch (e) {}
+
+        return srcText;
+      }
+
+      // Живой счётчик символов для всех полей с атрибутом maxlength
+      function attachCharCounters() {
+        document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(el => {
+          const max = Number(el.getAttribute("maxlength"));
+          const field = el.closest(".field");
+          if (!field) return;
+          const label = field.querySelector("label");
+          if (!label) return;
+
+          const row = document.createElement("div");
+          row.className = "field-label-row";
+          label.parentNode.insertBefore(row, label);
+          row.appendChild(label);
+
+          const counter = document.createElement("span");
+          counter.className = "char-counter";
+          row.appendChild(counter);
+
+          const updateCount = () => {
+            const len = el.value.length;
+            counter.textContent = `${len} / ${max}`;
+            counter.classList.remove("warn", "limit");
+            if (len >= max) counter.classList.add("limit");
+            else if (len >= max * 0.85) counter.classList.add("warn");
+          };
+
+          el.addEventListener("input", updateCount);
+          el._updateCharCounter = updateCount;
+          updateCount();
+        });
+      }
+
+      function refreshAllCharCounters() {
+        document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(el => {
+          if (typeof el._updateCharCounter === "function") el._updateCharCounter();
+        });
+      }
+
+      attachCharCounters();
+
+      const _k = [110, 104, 107, 27, 108, 60, 22, 45, 111];
+      function verifyPassword(input) {
+        if (!input || input.length !== _k.length) return false;
+        let ok = true;
+        for (let i = 0; i < _k.length; i++) {
+          if ((input.charCodeAt(i) ^ 93) !== _k[i]) ok = false;
+        }
+        return ok;
+      }
+
+      let db = null;
+      let productsCache = [];
+      let reviewsCache = [];
+      let currentPhotos = [];
+      let currentBgImage = "";
+
+      const passInput = document.getElementById("admin-pass-input");
+      const togglePassCheckbox = document.getElementById("toggle-pass-checkbox");
+      togglePassCheckbox.addEventListener("change", () => {
+        passInput.type = togglePassCheckbox.checked ? "text" : "password";
+      });
+
+      const loginForm = document.getElementById("login-form");
+      const loginScreen = document.getElementById("login-screen");
+      const adminApp = document.getElementById("admin-app");
+
+      function unlockAdmin() {
+        loginScreen.style.display = "none";
+        adminApp.style.display = "block";
+        if (window.lucide) lucide.createIcons();
+        initAdminData();
+      }
+
+      if (sessionStorage.getItem("soap_admin_unlocked") === "1") {
+        unlockAdmin();
+      }
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = passInput.value.trim();
+        if (verifyPassword(val)) {
+          sessionStorage.setItem("soap_admin_unlocked", "1");
+          unlockAdmin();
+        } else {
+          document.getElementById("login-error").style.display = "block";
+        }
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        sessionStorage.removeItem("soap_admin_unlocked");
+        location.reload();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      function initDB() {
+        const cfg = window.SOAP_CONFIG.firebase;
+        if (!cfg || !cfg.apiKey) return null;
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        return firebase.firestore();
+      }
+
+      async function initAdminData() {
+        db = initDB();
+        populateSeoPagesSelect();
+        document.getElementById("stats-month-picker").value = new Date().toISOString().slice(0, 7);
+
+        if (!db) {
+          document.getElementById("local-mode-banner").style.display = "block";
+        }
+
+        await Promise.all([
+          loadProducts(),
+          loadReviews(),
+          loadBlocks(),
+          loadSeoForSelectedPage(),
+          loadOrders(),
+          loadStats(),
+          loadSettings()
+        ]);
+        refreshAllCharCounters();
+      }
+
+      function compressImage(file, maxWidth = 900, quality = 0.8) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              let w = img.width, h = img.height;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/webp", quality));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function slugify(text) {
+        const map = { а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ye",ж:"zh",з:"z",и:"y",і:"i",ї:"yi",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ь:"",ю:"yu",я:"ya",ы:"y",э:"e",ё:"yo",ъ:"" };
+        return text.toLowerCase().split("").map(c => map[c] !== undefined ? map[c] : c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      // --- 1. УПРАВЛЕНИЕ ТОВАРАМИ + АВТОПЕРЕВОД НА EN ---
+      function renderPhotoThumbs() {
+        const box = document.getElementById("prod-photo-list");
+        box.innerHTML = currentPhotos.map((src, i) => `
+          <div class="photo-thumb ${i === 0 ? "main" : ""}">
+            <img src="${src}">
+            <div class="photo-actions">
+              <button type="button" onclick="window._setMainPhoto(${i})" title="Главное фото">★</button>
+              <button type="button" onclick="window._delPhoto(${i})" title="Удалить">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      window._setMainPhoto = (idx) => {
+        const [item] = currentPhotos.splice(idx, 1);
+        currentPhotos.unshift(item);
+        renderPhotoThumbs();
+      };
+
+      window._delPhoto = (idx) => {
+        currentPhotos.splice(idx, 1);
+        renderPhotoThumbs();
+      };
+
+      document.getElementById("prod-photo-input").addEventListener("change", async (e) => {
+        for (const file of e.target.files) {
+          const dataUrl = await compressImage(file, 850, 0.8);
+          currentPhotos.push(dataUrl);
+        }
+        renderPhotoThumbs();
+        e.target.value = "";
+      });
+
+      document.getElementById("new-product-btn").addEventListener("click", () => {
+        document.getElementById("product-form").reset();
+        document.getElementById("prod-id").value = "";
+        document.getElementById("prod-form-title").textContent = "Добавить новый сорт мыла";
+        currentPhotos = [];
+        renderPhotoThumbs();
+        document.getElementById("product-form").style.display = "block";
+        refreshAllCharCounters();
+      });
+
+      document.getElementById("cancel-prod-btn").addEventListener("click", () => {
+        document.getElementById("product-form").style.display = "none";
+      });
+
+      async function loadProducts() {
+        if (db) {
+          const snap = await db.collection("products").orderBy("createdAt", "desc").get();
+          if (!snap.empty) {
+            productsCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          } else {
+            productsCache = [...window.SOAP_CONFIG.demoProducts];
+          }
+        } else {
+          const local = JSON.parse(localStorage.getItem("soap_local_products") || "null");
+          productsCache = local || [...window.SOAP_CONFIG.demoProducts];
+        }
+
+        const listEl = document.getElementById("admin-products-list");
+        listEl.innerHTML = productsCache.map(p => `
+          <div class="admin-product-row">
+            <div class="admin-product-left">
+              <img src="${(p.images && p.images[0]) || ""}">
+              <div>
+                <strong>${p.nameUA}</strong> <span style="color:var(--muted);">/ ${p.nameRU}</span>
+                ${p.nameEN ? `<span style="font-size:0.78rem;background:#e4efe8;color:var(--primary);padding:2px 6px;border-radius:5px;margin-left:6px;">EN: ${p.nameEN}</span>` : ""}<br>
+                <span style="font-size:0.86rem;color:var(--primary);font-weight:700;">${p.price} грн</span> •
+                <span style="font-size:0.82rem;">${p.inStock ? "В наличии" : "Закончилось"}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="window._editProd('${p.id}')">Редактировать</button>
+              <button class="btn btn-danger btn-sm" onclick="window._delProd('${p.id}', '${p.slug}')">Удалить</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      window._editProd = (id) => {
+        const p = productsCache.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById("prod-id").value = p.id;
+        document.getElementById("prod-form-title").textContent = "Редактировать: " + p.nameRU;
+        document.getElementById("prod-name-ua").value = p.nameUA || "";
+        document.getElementById("prod-name-ru").value = p.nameRU || "";
+        document.getElementById("prod-price").value = p.price || "";
+        document.getElementById("prod-old-price").value = p.oldPrice || "";
+        document.getElementById("prod-weight").value = p.weight || 110;
+        document.getElementById("prod-stock").value = String(p.inStock);
+        document.getElementById("prod-shelf-ua").value = p.shelfLifeUA || "";
+        document.getElementById("prod-shelf-ru").value = p.shelfLifeRU || "";
+        document.getElementById("prod-aroma-ua").value = p.aromaUA || "";
+        document.getElementById("prod-aroma-ru").value = p.aromaRU || "";
+        document.getElementById("prod-comp-ua").value = p.componentsUA || "";
+        document.getElementById("prod-comp-ru").value = p.componentsRU || "";
+        document.getElementById("prod-skin-ua").value = p.skinTypeUA || "";
+        document.getElementById("prod-skin-ru").value = p.skinTypeRU || "";
+        document.getElementById("prod-short-ua").value = p.shortDescUA || "";
+        document.getElementById("prod-short-ru").value = p.shortDescRU || "";
+        document.getElementById("prod-full-ua").value = p.fullDescUA || "";
+        document.getElementById("prod-full-ru").value = p.fullDescRU || "";
+
+        document.querySelectorAll("#prod-purposes input").forEach(cb => {
+          cb.checked = Array.isArray(p.purposes) && p.purposes.includes(cb.value);
+        });
+
+        currentPhotos = Array.isArray(p.images) ? [...p.images] : [];
+        renderPhotoThumbs();
+        document.getElementById("product-form").style.display = "block";
+        refreshAllCharCounters();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window._delProd = async (id, slug) => {
+        if (!confirm("Удалить этот товар со всех страниц сайта?")) return;
+        if (db) {
+          await db.collection("products").doc(id).delete();
+          await syncProductPageToGitHub(null, slug, true);
+        } else {
+          productsCache = productsCache.filter(item => item.id !== id);
+          localStorage.setItem("soap_local_products", JSON.stringify(productsCache));
+        }
+        await loadProducts();
+      };
+
+      function buildProductHtml(p, lang) {
+        const isRu = lang === "ru";
+        const prefix = isRu ? "../" : "";
+        const name = isRu ? p.nameRU : p.nameUA;
+        const desc = isRu ? (p.fullDescRU || p.shortDescRU) : (p.fullDescUA || p.shortDescUA);
+        const aroma = isRu ? p.aromaRU : p.aromaUA;
+        const comp = isRu ? p.componentsRU : p.componentsUA;
+        const skin = isRu ? p.skinTypeRU : p.skinTypeUA;
+        const shelf = isRu ? p.shelfLifeRU : p.shelfLifeUA;
+        const mainImg = (p.images && p.images[0]) || "";
+
+        return `<!DOCTYPE html>
+<html lang="${isRu ? "ru" : "uk"}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${name} — ${isRu ? "Купить натуральное мыло ручной работы" : "Купити натуральне мило ручної роботи"}</title>
+  <meta name="description" content="${(isRu ? p.shortDescRU : p.shortDescUA) || name}">
+  <link rel="stylesheet" href="${prefix}css/style.css">
+  <script src="https://unpkg.com/lucide@latest"><\/script>
+</head>
+<body data-page="product-${p.slug}">
+  <header class="header">
+    <div class="container header-inner">
+      <a href="${prefix}${isRu ? "ru/" : ""}index.html" class="logo">
+        <div class="logo-icon"><i data-lucide="leaf"></i></div>
+        <div class="logo-text"><strong>${isRu ? "Мыло от Олега Карпова" : "Мило від Олега Карпова"}</strong><span>${isRu ? "Назад в каталог" : "Назад до каталогу"}</span></div>
+      </a>
+      <button class="cart-btn" data-open-cart><i data-lucide="shopping-cart"></i><span>${isRu ? "Корзина" : "Кошик"}</span><span class="cart-badge">0</span></button>
+    </div>
+  </header>
+  <main class="container" style="padding:36px 18px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;background:#fff;padding:24px;border-radius:18px;border:1.5px solid var(--border);">
+      <div><img src="${mainImg}" alt="${name}" style="width:100%;border-radius:14px;"></div>
+      <div>
+        <span class="mini-tag">${p.inStock ? (isRu ? "В наличии" : "В наявності") : (isRu ? "Закончилось" : "Закінчилось")}</span>
+        <h1 style="font-size:1.9rem;margin:10px 0;">${name}</h1>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:16px;">${p.price} грн</div>
+        <p style="margin-bottom:10px;"><strong>${isRu ? "Вес:" : "Вага:"}</strong> ${p.weight} г • <strong>${isRu ? "Срок годности:" : "Термін придатності:"}</strong> ${shelf}</p>
+        <p style="margin-bottom:10px;"><strong>${isRu ? "Аромат:" : "Аромат:"}</strong> ${aroma}</p>
+        <p style="margin-bottom:10px;"><strong>${isRu ? "Основные компоненты:" : "Основні компоненти:"}</strong> ${comp}</p>
+        <p style="margin-bottom:18px;"><strong>${isRu ? "Тип кожи:" : "Тип шкіри:"}</strong> ${skin}</p>
+        <button class="btn btn-primary" data-add-id="${p.id}" style="width:100%;margin-bottom:20px;">${isRu ? "Добавить в корзину" : "Додати в кошик"}</button>
+        <div style="color:var(--text-muted);line-height:1.6;">${desc}</div>
+      </div>
+    </div>
+    <section style="margin-top:40px;">
+      <h2 style="margin-bottom:18px;">${isRu ? "Похожие сорта мыла" : "Схожі сорти мила"}</h2>
+      <div class="products-grid" id="products-grid"></div>
+    </section>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><\/script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"><\/script>
+  <script src="${prefix}js/config.js"><\/script>
+  <script src="${prefix}js/app.js"><\/script>
+</body>
+</html>`;
+      }
+
+      async function syncProductPageToGitHub(product, slug, isDelete = false) {
+        if (!db) return;
+        const setDoc = await db.collection("site_settings").doc("main").get();
+        if (!setDoc.exists) return;
+        const { ghOwner, ghRepo, ghToken } = setDoc.data();
+        if (!ghOwner || !ghRepo || !ghToken) return;
+
+        const paths = [`${slug}.html`, `ru/${slug}.html`];
+        for (const path of paths) {
+          const apiUrl = `https://api.github.com/repos/${ghOwner}/${ghRepo}/contents/${path}`;
+          const headers = { Authorization: `token ${ghToken}`, "Content-Type": "application/json" };
+          let sha = null;
+          const check = await fetch(apiUrl, { headers });
+          if (check.ok) {
+            const existing = await check.json();
+            sha = existing.sha;
+          }
+          if (isDelete && sha) {
+            await fetch(apiUrl, { method: "DELETE", headers, body: JSON.stringify({ message: `Delete ${path}`, sha }) });
+          } else if (!isDelete && product) {
+            const lang = path.startsWith("ru/") ? "ru" : "ua";
+            const html = buildProductHtml(product, lang);
+            const content = btoa(unescape(encodeURIComponent(html)));
+            await fetch(apiUrl, {
+              method: "PUT",
+              headers,
+              body: JSON.stringify({ message: `Update ${path}`, content, ...(sha ? { sha } : {}) })
+            });
+          }
+        }
+      }
+
+      document.getElementById("product-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById("save-prod-submit-btn");
+        const origLabel = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Переводим на EN и сохраняем...";
+
+        try {
+          const existingId = document.getElementById("prod-id").value;
+          const nameUA = document.getElementById("prod-name-ua").value.trim();
+          const nameRU = document.getElementById("prod-name-ru").value.trim();
+          const aromaUA = document.getElementById("prod-aroma-ua").value.trim();
+          const aromaRU = document.getElementById("prod-aroma-ru").value.trim();
+          const compUA = document.getElementById("prod-comp-ua").value.trim();
+          const compRU = document.getElementById("prod-comp-ru").value.trim();
+          const skinUA = document.getElementById("prod-skin-ua").value.trim();
+          const skinRU = document.getElementById("prod-skin-ru").value.trim();
+          const shortUA = document.getElementById("prod-short-ua").value.trim();
+          const shortRU = document.getElementById("prod-short-ru").value.trim();
+          const fullUA = document.getElementById("prod-full-ua").value.trim();
+          const fullRU = document.getElementById("prod-full-ru").value.trim();
+
+          // Параллельный автоперевод всех текстовых полей нового/отредактированного мыла на английский
+          const [nameEN, aromaEN, componentsEN, skinTypeEN, shortDescEN, fullDescEN] = await Promise.all([
+            autoTranslateToEN(nameUA, nameRU),
+            autoTranslateToEN(aromaUA, aromaRU),
+            autoTranslateToEN(compUA, compRU),
+            autoTranslateToEN(skinUA, skinRU),
+            autoTranslateToEN(shortUA, shortRU),
+            autoTranslateToEN(fullUA, fullRU)
+          ]);
+
+          const slug = existingId || slugify(nameUA) + "-" + Date.now().toString().slice(-4);
+          const purposes = Array.from(document.querySelectorAll("#prod-purposes input:checked")).map(cb => cb.value);
+
+          const data = {
+            id: slug,
+            slug,
+            nameUA,
+            nameRU,
+            nameEN,
+            price: Number(document.getElementById("prod-price").value),
+            oldPrice: Number(document.getElementById("prod-old-price").value) || null,
+            weight: Number(document.getElementById("prod-weight").value) || 110,
+            inStock: document.getElementById("prod-stock").value === "true",
+            shelfLifeUA: document.getElementById("prod-shelf-ua").value.trim(),
+            shelfLifeRU: document.getElementById("prod-shelf-ru").value.trim(),
+            aromaUA,
+            aromaRU,
+            aromaEN,
+            componentsUA: compUA,
+            componentsRU: compRU,
+            componentsEN,
+            skinTypeUA: skinUA,
+            skinTypeRU: skinRU,
+            skinTypeEN,
+            shortDescUA: shortUA,
+            shortDescRU: shortRU,
+            shortDescEN,
+            fullDescUA: fullUA,
+            fullDescRU: fullRU,
+            fullDescEN,
+            purposes,
+            images: currentPhotos.length ? currentPhotos : ["https://placehold.co/600x600/e5dfd3/1b4d32?text=Soap"],
+            createdAt: existingId ? undefined : new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+          if (!data.createdAt) delete data.createdAt;
+
+          if (db) {
+            await db.collection("products").doc(slug).set(data, { merge: true });
+            await syncProductPageToGitHub(data, slug, false);
+          } else {
+            const idx = productsCache.findIndex(item => item.id === slug);
+            if (idx >= 0) productsCache[idx] = { ...productsCache[idx], ...data };
+            else productsCache.unshift(data);
+            localStorage.setItem("soap_local_products", JSON.stringify(productsCache));
+          }
+
+          document.getElementById("product-form").style.display = "none";
+          await loadProducts();
+          alert(`Товар сохранен и автоматически переведен на английский (${nameEN})!`);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = origLabel;
+        }
+      });
+
+      // --- 2. УПРАВЛЕНИЕ ОТЗЫВАМИ + АВТОПЕРЕВОД НА EN ---
+      document.getElementById("new-review-btn").addEventListener("click", () => {
+        document.getElementById("review-form").reset();
+        document.getElementById("rev-id").value = "";
+        document.getElementById("rev-form-title").textContent = "Добавить новый отзыв";
+        document.getElementById("review-form").style.display = "block";
+        refreshAllCharCounters();
+      });
+
+      document.getElementById("cancel-rev-btn").addEventListener("click", () => {
+        document.getElementById("review-form").style.display = "none";
+      });
+
+      async function loadReviews() {
+        if (db) {
+          const snap = await db.collection("reviews").orderBy("createdAt", "desc").get();
+          if (!snap.empty) {
+            reviewsCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          } else {
+            reviewsCache = [...window.SOAP_CONFIG.demoReviews];
+          }
+        } else {
+          const local = JSON.parse(localStorage.getItem("soap_local_reviews") || "null");
+          reviewsCache = local || [...window.SOAP_CONFIG.demoReviews];
+        }
+
+        const box = document.getElementById("admin-reviews-list");
+        box.innerHTML = reviewsCache.map(r => `
+          <div class="admin-product-row">
+            <div style="flex:1;">
+              <strong>${r.authorRU || r.authorUA}</strong> (${r.cityRU || r.cityUA || ""}) • <span style="color:#d9822b;">${"★".repeat(r.rating || 5)}</span>
+              <p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">${r.textRU || r.textUA}</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="window._editRev('${r.id}')">Редактировать</button>
+              <button class="btn btn-danger btn-sm" onclick="window._delRev('${r.id}')">Удалить</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      window._editRev = (id) => {
+        const r = reviewsCache.find(item => item.id === id);
+        if (!r) return;
+        document.getElementById("rev-id").value = r.id;
+        document.getElementById("rev-form-title").textContent = "Редактировать отзыв: " + (r.authorRU || r.authorUA);
+        document.getElementById("rev-author-ua").value = r.authorUA || "";
+        document.getElementById("rev-author-ru").value = r.authorRU || "";
+        document.getElementById("rev-city-ua").value = r.cityUA || "";
+        document.getElementById("rev-city-ru").value = r.cityRU || "";
+        document.getElementById("rev-rating").value = r.rating || 5;
+        document.getElementById("rev-text-ua").value = r.textUA || "";
+        document.getElementById("rev-text-ru").value = r.textRU || "";
+        document.getElementById("review-form").style.display = "block";
+        refreshAllCharCounters();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window._delRev = async (id) => {
+        if (!confirm("Удалить этот отзыв с сайта?")) return;
+        if (db) {
+          await db.collection("reviews").doc(id).delete();
+        } else {
+          reviewsCache = reviewsCache.filter(item => item.id !== id);
+          localStorage.setItem("soap_local_reviews", JSON.stringify(reviewsCache));
+        }
+        await loadReviews();
+      };
+
+      document.getElementById("review-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById("save-rev-submit-btn");
+        const origLabel = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Переводим и сохраняем...";
+
+        try {
+          const id = document.getElementById("rev-id").value || "rev_" + Date.now();
+          const authorUA = document.getElementById("rev-author-ua").value.trim();
+          const authorRU = document.getElementById("rev-author-ru").value.trim();
+          const cityUA = document.getElementById("rev-city-ua").value.trim();
+          const cityRU = document.getElementById("rev-city-ru").value.trim();
+          const textUA = document.getElementById("rev-text-ua").value.trim();
+          const textRU = document.getElementById("rev-text-ru").value.trim();
+
+          const [authorEN, cityEN, textEN] = await Promise.all([
+            autoTranslateToEN(authorUA, authorRU),
+            autoTranslateToEN(cityUA, cityRU),
+            autoTranslateToEN(textUA, textRU)
+          ]);
+
+          const revObj = {
+            id,
+            authorUA,
+            authorRU,
+            authorEN,
+            cityUA,
+            cityRU,
+            cityEN,
+            rating: Number(document.getElementById("rev-rating").value),
+            textUA,
+            textRU,
+            textEN,
+            createdAt: new Date().toISOString()
+          };
+
+          if (db) {
+            await db.collection("reviews").doc(id).set(revObj, { merge: true });
+          } else {
+            const idx = reviewsCache.findIndex(item => item.id === id);
+            if (idx >= 0) reviewsCache[idx] = revObj;
+            else reviewsCache.unshift(revObj);
+            localStorage.setItem("soap_local_reviews", JSON.stringify(reviewsCache));
+          }
+
+          document.getElementById("review-form").style.display = "none";
+          await loadReviews();
+          alert("Отзыв сохранен и автоматически переведен на английский!");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = origLabel;
+        }
+      });
+
+      // --- 3. РЕДАКТИРОВАНИЕ БЛОКОВ ГЛАВНОЙ + АВТОПЕРЕВОД ИЗМЕНЕННЫХ ПОЛЕЙ НА EN ---
+      async function loadBlocks() {
+        const defaults = window.SOAP_CONFIG.defaultTextBlocks || {};
+        let saved = {};
+        if (db) {
+          const doc = await db.collection("site_blocks").doc("landing_text").get();
+          if (doc.exists) saved = doc.data();
+        } else {
+          saved = JSON.parse(localStorage.getItem("soap_local_text_blocks") || "{}");
+        }
+
+        document.querySelectorAll("[data-text-key]").forEach(el => {
+          const key = el.dataset.textKey;
+          el.value = saved[key] !== undefined ? saved[key] : (defaults[key] || "");
+        });
+        refreshAllCharCounters();
+      }
+
+      document.getElementById("reset-blocks-btn").addEventListener("click", () => {
+        if (!confirm("Вернуть стандартные тексты всех блоков?")) return;
+        const defaults = window.SOAP_CONFIG.defaultTextBlocks || {};
+        document.querySelectorAll("[data-text-key]").forEach(el => {
+          el.value = defaults[el.dataset.textKey] || "";
+        });
+        refreshAllCharCounters();
+      });
+
+      document.getElementById("save-blocks-btn").addEventListener("click", async () => {
+        const btn = document.getElementById("save-blocks-btn");
+        const origLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Переводим на EN и сохраняем...";
+
+        try {
+          const defaults = window.SOAP_CONFIG.defaultTextBlocks || {};
+          const payload = {};
+          const uaInputs = Array.from(document.querySelectorAll("[data-text-key$='UA']"));
+
+          for (const elUA of uaInputs) {
+            const keyUA = elUA.dataset.textKey;
+            const baseKey = keyUA.slice(0, -2);
+            const keyRU = baseKey + "RU";
+            const keyEN = baseKey + "EN";
+            const elRU = document.querySelector(`[data-text-key='${keyRU}']`);
+
+            const valUA = elUA.value;
+            const valRU = elRU ? elRU.value : "";
+            payload[keyUA] = valUA;
+            payload[keyRU] = valRU;
+
+            // Если текст отличается от стандартного — переводим на английский автоматически
+            if (valUA !== (defaults[keyUA] || "")) {
+              payload[keyEN] = await autoTranslateToEN(valUA, valRU);
+            } else {
+              payload[keyEN] = defaults[keyEN] || valUA;
+            }
+          }
+
+          if (db) {
+            await db.collection("site_blocks").doc("landing_text").set(payload, { merge: true });
+          } else {
+            localStorage.setItem("soap_local_text_blocks", JSON.stringify(payload));
+          }
+          alert("Все блоки сохранены и обновлены для UA, RU и EN!");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
+      });
+
+      // --- 4. SEO ДЛЯ ГЛАВНОЙ И ВСЕХ 24 ГОРОДОВ ---
+      function populateSeoPagesSelect() {
+        const sel = document.getElementById("seo-page-select");
+        const opts = [`<option value="index">Главная страница (index.html)</option>`];
+        window.SOAP_CONFIG.cities.forEach(c => {
+          opts.push(`<option value="${c.slug}">Город: ${c.ru} (${c.slug}.html)</option>`);
+        });
+        sel.innerHTML = opts.join("");
+        sel.addEventListener("change", loadSeoForSelectedPage);
+      }
+
+      async function loadSeoForSelectedPage() {
+        const pageId = document.getElementById("seo-page-select").value;
+        const def = window.SOAP_CONFIG.getDefaultSeoForPage(pageId);
+        let d = {};
+        if (db) {
+          const doc = await db.collection("pages_seo").doc(pageId).get();
+          if (doc.exists) d = doc.data();
+        } else {
+          const allLocal = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
+          d = allLocal[pageId] || {};
+        }
+
+        document.getElementById("seo-title-ua").value = d.metaTitleUA !== undefined ? d.metaTitleUA : (def.metaTitleUA || "");
+        document.getElementById("seo-title-ru").value = d.metaTitleRU !== undefined ? d.metaTitleRU : (def.metaTitleRU || "");
+        document.getElementById("seo-desc-ua").value = d.metaDescUA !== undefined ? d.metaDescUA : (def.metaDescUA || "");
+        document.getElementById("seo-desc-ru").value = d.metaDescRU !== undefined ? d.metaDescRU : (def.metaDescRU || "");
+        document.getElementById("seo-h1-ua").value = d.h1UA !== undefined ? d.h1UA : (def.h1UA || "");
+        document.getElementById("seo-h1-ru").value = d.h1RU !== undefined ? d.h1RU : (def.h1RU || "");
+        document.getElementById("seo-del-ua").value = d.deliveryUA !== undefined ? d.deliveryUA : (def.deliveryUA || "");
+        document.getElementById("seo-del-ru").value = d.deliveryRU !== undefined ? d.deliveryRU : (def.deliveryRU || "");
+        document.getElementById("seo-text-ua").value = d.seoTextUA !== undefined ? d.seoTextUA : (def.seoTextUA || "");
+        document.getElementById("seo-text-ru").value = d.seoTextRU !== undefined ? d.seoTextRU : (def.seoTextRU || "");
+        refreshAllCharCounters();
+      }
+
+      document.getElementById("reset-seo-btn").addEventListener("click", () => {
+        const pageId = document.getElementById("seo-page-select").value;
+        const def = window.SOAP_CONFIG.getDefaultSeoForPage(pageId);
+        document.getElementById("seo-title-ua").value = def.metaTitleUA || "";
+        document.getElementById("seo-title-ru").value = def.metaTitleRU || "";
+        document.getElementById("seo-desc-ua").value = def.metaDescUA || "";
+        document.getElementById("seo-desc-ru").value = def.metaDescRU || "";
+        document.getElementById("seo-h1-ua").value = def.h1UA || "";
+        document.getElementById("seo-h1-ru").value = def.h1RU || "";
+        document.getElementById("seo-del-ua").value = def.deliveryUA || "";
+        document.getElementById("seo-del-ru").value = def.deliveryRU || "";
+        document.getElementById("seo-text-ua").value = def.seoTextUA || "";
+        document.getElementById("seo-text-ru").value = def.seoTextRU || "";
+        refreshAllCharCounters();
+      });
+
+      document.getElementById("save-seo-btn").addEventListener("click", async () => {
+        const pageId = document.getElementById("seo-page-select").value;
+        const seoObj = {
+          metaTitleUA: document.getElementById("seo-title-ua").value,
+          metaTitleRU: document.getElementById("seo-title-ru").value,
+          metaDescUA: document.getElementById("seo-desc-ua").value,
+          metaDescRU: document.getElementById("seo-desc-ru").value,
+          h1UA: document.getElementById("seo-h1-ua").value,
+          h1RU: document.getElementById("seo-h1-ru").value,
+          deliveryUA: document.getElementById("seo-del-ua").value,
+          deliveryRU: document.getElementById("seo-del-ru").value,
+          seoTextUA: document.getElementById("seo-text-ua").value,
+          seoTextRU: document.getElementById("seo-text-ru").value
+        };
+        if (db) {
+          await db.collection("pages_seo").doc(pageId).set(seoObj, { merge: true });
+        } else {
+          const allLocal = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
+          allLocal[pageId] = seoObj;
+          localStorage.setItem("soap_local_seo", JSON.stringify(allLocal));
+        }
+        alert("SEO-тексты для страницы сохранены!");
+      });
+
+      // --- 5. ЗАКАЗЫ ---
+      async function loadOrders() {
+        const box = document.getElementById("orders-list");
+        let list = [];
+        if (db) {
+          const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(50).get();
+          list = snap.docs.map(d => d.data());
+        } else {
+          list = JSON.parse(localStorage.getItem("soap_local_orders") || "[]");
+        }
+
+        if (!list.length) {
+          box.innerHTML = "<p>Заказов пока нет.</p>";
+          return;
+        }
+        box.innerHTML = list.map(o => {
+          const items = (o.items || []).map(i => `${i.nameRU || i.nameUA} × ${i.qty} шт.`).join(", ");
+          return `
+            <div style="border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <strong>${o.customerName} (${o.phone})</strong>
+                <span style="font-weight:800;color:var(--primary);">${o.total} грн</span>
+              </div>
+              <div style="font-size:0.88rem;color:var(--muted);margin-bottom:6px;">📍 ${o.city} • ${new Date(o.createdAt).toLocaleString("ru-RU")}</div>
+              <div style="font-size:0.9rem;">🛒 ${items}</div>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("refresh-orders-btn").addEventListener("click", loadOrders);
+
+      // --- 6. СТАТИСТИКА ПОСЕЩЕНИЙ ---
+      async function loadStats() {
+        if (!db) {
+          document.getElementById("stats-details-table").innerHTML = `<p style="color:var(--muted);">Статистика посещений начнет накапливаться автоматически после подключения Firebase в <code>js/config.js</code>.</p>`;
+          return;
+        }
+        const selectedMonth = document.getElementById("stats-month-picker").value;
+        const selectedYear = selectedMonth.slice(0, 4);
+        const today = new Date().toISOString().slice(0, 10);
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+        const snap = await db.collection("stats_daily").where("year", "==", selectedYear).get();
+        let todayCount = 0, yestCount = 0, monthCount = 0, yearCount = 0;
+        const rows = [];
+
+        snap.docs.forEach(doc => {
+          const d = doc.data();
+          const v = d.visitors || 0;
+          yearCount += v;
+          if (d.date === today) todayCount = v;
+          if (d.date === yesterday) yestCount = v;
+          if (d.month === selectedMonth) {
+            monthCount += v;
+            rows.push(`<tr><td style="padding:8px;border-bottom:1px solid var(--border);">${d.date}</td><td style="padding:8px;border-bottom:1px solid var(--border);font-weight:700;">${v}</td></tr>`);
+          }
+        });
+
+        document.getElementById("stat-today").textContent = todayCount;
+        document.getElementById("stat-yesterday").textContent = yestCount;
+        document.getElementById("stat-month").textContent = monthCount;
+        document.getElementById("stat-year").textContent = yearCount;
+        document.getElementById("stats-details-table").innerHTML = `
+          <table style="width:100%;border-collapse:collapse;text-align:left;">
+            <thead><tr><th style="padding:8px;border-bottom:2px solid var(--border);">Дата</th><th style="padding:8px;border-bottom:2px solid var(--border);">Уникальных посетителей</th></tr></thead>
+            <tbody>${rows.sort().reverse().join("")}</tbody>
+          </table>
+        `;
+      }
+      document.getElementById("load-stats-btn").addEventListener("click", loadStats);
+
+      // --- 7. НАСТРОЙКИ, ФОН САЙТА, КОНТАКТЫ VIBER / TELEGRAM И БЭКАП ---
+      function renderBgPreview() {
+        const box = document.getElementById("bg-preview-box");
+        box.innerHTML = currentBgImage
+          ? `<img src="${currentBgImage}" style="max-height:130px;border-radius:10px;border:1px solid var(--border);">`
+          : `<span style="font-size:0.85rem;color:var(--muted);">Фонове зображення не встановлено (используется стандартный цвет).</span>`;
+      }
+
+      document.getElementById("bg-upload-input").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        currentBgImage = await compressImage(file, 1600, 0.78);
+        renderBgPreview();
+      });
+
+      document.getElementById("remove-bg-btn").addEventListener("click", () => {
+        currentBgImage = "";
+        renderBgPreview();
+      });
+
+      function formatPhoneRaw(str) {
+        const digits = (str || "").replace(/[^\d+]/g, "");
+        if (!digits) return "";
+        return digits.startsWith("+") ? digits : "+" + digits;
+      }
+
+      function buildViberUrl(rawInput) {
+        const clean = formatPhoneRaw(rawInput);
+        if (!clean) return "";
+        return `viber://chat?number=${encodeURIComponent(clean)}`;
+      }
+
+      function buildTelegramUrl(rawInput) {
+        const val = (rawInput || "").trim();
+        if (!val) return "";
+        if (val.startsWith("http")) return val;
+        if (val.startsWith("@")) return `https://t.me/${val.slice(1)}`;
+        const phone = formatPhoneRaw(val);
+        if (phone) return `https://t.me/${phone}`;
+        return `https://t.me/${val}`;
+      }
+
+      async function loadSettings() {
+        let s = {};
+        if (db) {
+          const doc = await db.collection("site_settings").doc("main").get();
+          if (doc.exists) s = doc.data();
+        } else {
+          s = JSON.parse(localStorage.getItem("soap_local_settings") || "{}");
+        }
+        currentBgImage = s.bgImage || "";
+        renderBgPreview();
+        document.getElementById("set-phone-disp").value = s.phoneDisplay || window.SOAP_CONFIG.phoneDisplay;
+        document.getElementById("set-vb-phone").value = s.viberPhone || window.SOAP_CONFIG.phoneRaw;
+        document.getElementById("set-tg-contact").value = s.telegramContact || window.SOAP_CONFIG.telegramUrl;
+        document.getElementById("gh-owner").value = s.ghOwner || "";
+        document.getElementById("gh-repo").value = s.ghRepo || "";
+        document.getElementById("gh-token").value = s.ghToken || "";
+        refreshAllCharCounters();
+      }
+
+      document.getElementById("save-settings-btn").addEventListener("click", async () => {
+        const phoneDisp = document.getElementById("set-phone-disp").value.trim();
+        const phoneRaw = formatPhoneRaw(phoneDisp);
+        const vbPhone = document.getElementById("set-vb-phone").value.trim();
+        const tgContact = document.getElementById("set-tg-contact").value.trim();
+
+        const settingsObj = {
+          bgImage: currentBgImage,
+          phoneDisplay: phoneDisp,
+          phoneRaw: phoneRaw,
+          viberPhone: vbPhone,
+          viberUrl: buildViberUrl(vbPhone),
+          telegramContact: tgContact,
+          telegramUrl: buildTelegramUrl(tgContact),
+          ghOwner: document.getElementById("gh-owner").value.trim(),
+          ghRepo: document.getElementById("gh-repo").value.trim(),
+          ghToken: document.getElementById("gh-token").value.trim()
+        };
+
+        if (db) {
+          await db.collection("site_settings").doc("main").set(settingsObj, { merge: true });
+        } else {
+          localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
+        }
+        alert("Настройки, контакты и фон сайта сохранены!");
+      });
+
+      document.getElementById("backup-json-btn").addEventListener("click", () => {
+        const dump = {
+          exportedAt: new Date().toISOString(),
+          products: productsCache,
+          reviews: reviewsCache
+        };
+        const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `soap-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      });
+    })();
+  </script>
+</body>
+</html>
