@@ -148,12 +148,12 @@
         <button class="tab-btn" data-tab="seo"><i data-lucide="map-pin"></i> SEO городов (24)</button>
         <button class="tab-btn" data-tab="orders"><i data-lucide="shopping-bag"></i> Заказы</button>
         <button class="tab-btn" data-tab="stats"><i data-lucide="bar-chart-2"></i> Статистика</button>
-        <button class="tab-btn" data-tab="settings"><i data-lucide="settings"></i> Фон и Настройки</button>
+        <button class="tab-btn" data-tab="settings"><i data-lucide="settings"></i> Баннер, Фон и Настройки</button>
       </aside>
 
       <main>
         <div class="local-notice" id="local-mode-banner">
-          <strong>Локальный режим (без Firebase):</strong> сейчас ключи базы данных в <code>js/config.js</code> не заполнены. Все изменения (включая автоперевод на английский EN) сохраняются прямо в вашем браузере и сразу применяются на витрине <code>index.html</code>.
+          <strong>Локальный режим (без Firebase):</strong> сейчас ключи базы данных в <code>js/config.js</code> не заполнены. Все изменения сохраняются прямо в вашем браузере.
         </div>
 
         <!-- ВКЛАДКА 1: ТОВАРЫ -->
@@ -529,18 +529,29 @@
           <div id="stats-details-table"></div>
         </section>
 
-        <!-- ВКЛАДКА 7: ФОН САЙТА, КОНТАКТЫ И GITHUB API -->
+        <!-- ВКЛАДКА 7: БАННЕР, ФОН САЙТА, КОНТАКТЫ И GITHUB API -->
         <section class="panel" id="tab-settings">
           <div class="panel-head">
-            <h3>Фон сайта, контакты и автогенерация страниц</h3>
+            <h3>Картинка на баннере, фон сайта, контакты и GitHub API</h3>
             <button class="btn btn-primary" id="save-settings-btn">Сохранить настройки</button>
           </div>
 
+          <!-- Блок загрузки/удаления фото на главном баннере вместо SVG -->
           <div class="field" style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <label>Фоновое изображение сайта (можно загрузить фото или удалить фон):</label>
+            <label>Фото на главном баннере (заменяет стандартную иллюстрацию, подписи остаются):</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+              <input type="file" id="hero-upload-input" accept="image/*">
+              <button type="button" class="btn btn-danger btn-sm" id="remove-hero-btn">Удалить фото (вернуть стандартную)</button>
+            </div>
+            <div id="hero-preview-box" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- Блок загрузки/удаления общего фона сайта -->
+          <div class="field" style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);">
+            <label>Общее фоновое изображение сайта (можно загрузить фото или удалить фон):</label>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
               <input type="file" id="bg-upload-input" accept="image/*">
-              <button type="button" class="btn btn-danger btn-sm" id="remove-bg-btn">Удалить фон сайту</button>
+              <button type="button" class="btn btn-danger btn-sm" id="remove-bg-btn">Удалить фон сайта</button>
             </div>
             <div id="bg-preview-box" style="margin-top:10px;"></div>
           </div>
@@ -565,8 +576,8 @@
           <h4 style="margin-bottom:8px;">GitHub API (для автоматического создания отдельных HTML-страниц товаров и sitemap.xml)</h4>
           <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Сохраняется в защищенной базе данных и доступно только после входа по паролю.</p>
           <div class="grid-3">
-            <div class="field"><label>GitHub Логин (Owner)</label><input type="text" id="gh-owner" placeholder="username"></div>
-            <div class="field"><label>Название репозитория (Repo)</label><input type="text" id="gh-repo" placeholder="soap-shop"></div>
+            <div class="field"><label>GitHub Логин (Owner)</label><input type="text" id="gh-owner" placeholder="technoplankton-sk"></div>
+            <div class="field"><label>Название репозитория (Repo)</label><input type="text" id="gh-repo" placeholder="milovarich"></div>
             <div class="field"><label>Personal Access Token</label><input type="password" id="gh-token" placeholder="ghp_..."></div>
           </div>
 
@@ -585,7 +596,6 @@
     (function () {
       if (window.lucide) lucide.createIcons();
 
-      // Функция автоматического перевода текста на английский (UK -> EN с резервным RU -> EN)
       async function autoTranslateToEN(textUA, textRU) {
         const srcText = (textUA || textRU || "").trim();
         const srcLang = textUA && textUA.trim() ? "uk" : "ru";
@@ -617,7 +627,6 @@
         return srcText;
       }
 
-      // Живой счётчик символов для всех полей с атрибутом maxlength
       function attachCharCounters() {
         document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(el => {
           const max = Number(el.getAttribute("maxlength"));
@@ -671,6 +680,7 @@
       let productsCache = [];
       let reviewsCache = [];
       let currentPhotos = [];
+      let currentHeroImage = "";
       let currentBgImage = "";
 
       const passInput = document.getElementById("admin-pass-input");
@@ -775,7 +785,7 @@
         return text.toLowerCase().split("").map(c => map[c] !== undefined ? map[c] : c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       }
 
-      // --- 1. УПРАВЛЕНИЕ ТОВАРАМИ + АВТОПЕРЕВОД НА EN ---
+      // --- 1. УПРАВЛЕНИЕ ТОВАРАМИ ---
       function renderPhotoThumbs() {
         const box = document.getElementById("prod-photo-list");
         box.innerHTML = currentPhotos.map((src, i) => `
@@ -1016,7 +1026,6 @@
           const fullUA = document.getElementById("prod-full-ua").value.trim();
           const fullRU = document.getElementById("prod-full-ru").value.trim();
 
-          // Параллельный автоперевод всех текстовых полей нового/отредактированного мыла на английский
           const [nameEN, aromaEN, componentsEN, skinTypeEN, shortDescEN, fullDescEN] = await Promise.all([
             autoTranslateToEN(nameUA, nameRU),
             autoTranslateToEN(aromaUA, aromaRU),
@@ -1082,7 +1091,7 @@
         }
       });
 
-      // --- 2. УПРАВЛЕНИЕ ОТЗЫВАМИ + АВТОПЕРЕВОД НА EN ---
+      // --- 2. УПРАВЛЕНИЕ ОТЗЫВАМИ ---
       document.getElementById("new-review-btn").addEventListener("click", () => {
         document.getElementById("review-form").reset();
         document.getElementById("rev-id").value = "";
@@ -1206,7 +1215,7 @@
         }
       });
 
-      // --- 3. РЕДАКТИРОВАНИЕ БЛОКОВ ГЛАВНОЙ + АВТОПЕРЕВОД ИЗМЕНЕННЫХ ПОЛЕЙ НА EN ---
+      // --- 3. РЕДАКТИРОВАНИЕ БЛОКОВ ГЛАВНОЙ ---
       async function loadBlocks() {
         const defaults = window.SOAP_CONFIG.defaultTextBlocks || {};
         let saved = {};
@@ -1256,7 +1265,6 @@
             payload[keyUA] = valUA;
             payload[keyRU] = valRU;
 
-            // Если текст отличается от стандартного — переводим на английский автоматически
             if (valUA !== (defaults[keyUA] || "")) {
               payload[keyEN] = await autoTranslateToEN(valUA, valRU);
             } else {
@@ -1386,7 +1394,7 @@
       // --- 6. СТАТИСТИКА ПОСЕЩЕНИЙ ---
       async function loadStats() {
         if (!db) {
-          document.getElementById("stats-details-table").innerHTML = `<p style="color:var(--muted);">Статистика посещений начнет накапливаться автоматически после подключения Firebase в <code>js/config.js</code>.</p>`;
+          document.getElementById("stats-details-table").innerHTML = `<p style="color:var(--muted);">Статистика посещений начнет накапливаться автоматически после подключения Firebase.</p>`;
           return;
         }
         const selectedMonth = document.getElementById("stats-month-picker").value;
@@ -1423,12 +1431,31 @@
       }
       document.getElementById("load-stats-btn").addEventListener("click", loadStats);
 
-      // --- 7. НАСТРОЙКИ, ФОН САЙТА, КОНТАКТЫ VIBER / TELEGRAM И БЭКАП ---
+      // --- 7. НАСТРОЙКИ, ФОТО НА БАННЕРЕ, ФОН САЙТА, КОНТАКТЫ И БЭКАП ---
+      function renderHeroPreview() {
+        const box = document.getElementById("hero-preview-box");
+        box.innerHTML = currentHeroImage
+          ? `<img src="${currentHeroImage}" style="max-height:150px;border-radius:10px;border:1.5px solid var(--primary);">`
+          : `<span style="font-size:0.85rem;color:var(--muted);">Используется стандартная векторная иллюстрация мыла.</span>`;
+      }
+
+      document.getElementById("hero-upload-input").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        currentHeroImage = await compressImage(file, 1000, 0.82);
+        renderHeroPreview();
+      });
+
+      document.getElementById("remove-hero-btn").addEventListener("click", () => {
+        currentHeroImage = "";
+        renderHeroPreview();
+      });
+
       function renderBgPreview() {
         const box = document.getElementById("bg-preview-box");
         box.innerHTML = currentBgImage
           ? `<img src="${currentBgImage}" style="max-height:130px;border-radius:10px;border:1px solid var(--border);">`
-          : `<span style="font-size:0.85rem;color:var(--muted);">Фонове зображення не встановлено (используется стандартный цвет).</span>`;
+          : `<span style="font-size:0.85rem;color:var(--muted);">Фоновое изображение не установлено (используется стандартный цвет).</span>`;
       }
 
       document.getElementById("bg-upload-input").addEventListener("change", async (e) => {
@@ -1473,13 +1500,15 @@
         } else {
           s = JSON.parse(localStorage.getItem("soap_local_settings") || "{}");
         }
+        currentHeroImage = s.heroImage || "";
         currentBgImage = s.bgImage || "";
+        renderHeroPreview();
         renderBgPreview();
         document.getElementById("set-phone-disp").value = s.phoneDisplay || window.SOAP_CONFIG.phoneDisplay;
         document.getElementById("set-vb-phone").value = s.viberPhone || window.SOAP_CONFIG.phoneRaw;
         document.getElementById("set-tg-contact").value = s.telegramContact || window.SOAP_CONFIG.telegramUrl;
-        document.getElementById("gh-owner").value = s.ghOwner || "";
-        document.getElementById("gh-repo").value = s.ghRepo || "";
+        document.getElementById("gh-owner").value = s.ghOwner || "technoplankton-sk";
+        document.getElementById("gh-repo").value = s.ghRepo || "milovarich";
         document.getElementById("gh-token").value = s.ghToken || "";
         refreshAllCharCounters();
       }
@@ -1491,6 +1520,7 @@
         const tgContact = document.getElementById("set-tg-contact").value.trim();
 
         const settingsObj = {
+          heroImage: currentHeroImage,
           bgImage: currentBgImage,
           phoneDisplay: phoneDisp,
           phoneRaw: phoneRaw,
@@ -1508,7 +1538,7 @@
         } else {
           localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
         }
-        alert("Настройки, контакты и фон сайта сохранены!");
+        alert("Настройки, фото баннера, контакты и фон сайта сохранены!");
       });
 
       document.getElementById("backup-json-btn").addEventListener("click", () => {
