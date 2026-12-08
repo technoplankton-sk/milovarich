@@ -81,7 +81,7 @@ svg.icon {
   padding: 0 18px;
 }
 
-/* Top Bar — закреплена сверху при прокрутке страницы */
+/* Top Bar */
 .topbar {
   background: var(--primary);
   color: #f4f7f5;
@@ -173,7 +173,7 @@ svg.icon {
   background: #ffffff;
 }
 
-/* Header — закреплена сразу под зеленой панелью */
+/* Header */
 .header {
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(8px);
@@ -188,7 +188,7 @@ svg.icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 74px;
+  height: 76px;
   gap: 14px;
 }
 
@@ -211,19 +211,37 @@ svg.icon {
   flex-shrink: 0;
 }
 
+.logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-text .logo-eyebrow {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
 .logo-text strong {
   display: block;
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--text-dark);
 }
 
-.logo-text span {
+.logo-text span.logo-sub {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 500;
+  line-height: 1.15;
   color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .nav {
@@ -1473,7 +1491,7 @@ svg.icon {
   .nav {
     display: none;
     position: absolute;
-    top: 74px;
+    top: 76px;
     left: 0;
     right: 0;
     background: var(--bg-white);
