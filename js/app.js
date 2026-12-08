@@ -173,7 +173,6 @@
     }
   }
 
-  // Резервный переводчик на лету (если какой-то товар в базе не имеет nameEN)
   async function translateStringToEN(str) {
     if (!str || !str.trim()) return "";
     try {
@@ -295,6 +294,23 @@
 
   function applySiteSettings(settings) {
     if (!settings) return;
+
+    // Замена SVG-иллюстрации на загруженное в админке фото баннера (подписи остаются)
+    const heroVisualBox = document.getElementById("hero-visual-box");
+    const heroSvg = document.getElementById("hero-default-svg");
+    if (heroVisualBox && settings.heroImage) {
+      if (heroSvg) heroSvg.style.display = "none";
+      let customImg = document.getElementById("hero-custom-img");
+      if (!customImg) {
+        customImg = document.createElement("img");
+        customImg.id = "hero-custom-img";
+        customImg.alt = "Натуральне мило ручної роботи";
+        customImg.style.cssText = "width:100%;height:230px;object-fit:cover;border-radius:12px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.22);";
+        heroVisualBox.insertBefore(customImg, heroVisualBox.firstChild);
+      }
+      customImg.src = settings.heroImage;
+    }
+
     if (settings.bgImage) {
       document.body.style.backgroundImage = `url('${settings.bgImage}')`;
       document.body.classList.add("has-custom-bg");
