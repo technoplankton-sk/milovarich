@@ -96,10 +96,111 @@
         </div>
       </div>
       <div class="hero-card">
-        <div class="hero-img-placeholder">
-          <i data-lucide="flower-2" style="width:52px;height:52px;margin-bottom:12px;color:#ffd089;"></i>
+        <div class="hero-img-placeholder" style="position:relative;padding:18px 20px;">
+          <!-- Рекламная векторная иллюстрация натурального мыла ручной работы -->
+          <svg viewBox="0 0 420 215" style="width:100%;max-width:390px;height:auto;margin-bottom:8px;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="soapHoney" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7dfb3"/>
+                <stop offset="100%" stop-color="#e3b671"/>
+              </linearGradient>
+              <linearGradient id="soapLav" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e5d7f2"/>
+                <stop offset="100%" stop-color="#b99cd4"/>
+              </linearGradient>
+              <linearGradient id="soapCoffee" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a87c56"/>
+                <stop offset="100%" stop-color="#6e4a2e"/>
+              </linearGradient>
+              <linearGradient id="soapOlive" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#cde0c1"/>
+                <stop offset="100%" stop-color="#8fb37d"/>
+              </linearGradient>
+              <linearGradient id="craftBand" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d8b98a"/>
+                <stop offset="100%" stop-color="#b8925c"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Мягкое сияние на фоне -->
+            <ellipse cx="210" cy="186" rx="158" ry="18" fill="rgba(0,0,0,0.28)"/>
+            <circle cx="210" cy="105" r="88" fill="rgba(255,216,138,0.12)"/>
+
+            <!-- Веточки лаванды и зелень за мылом -->
+            <g stroke="#9fd4a3" stroke-width="2.5" fill="none" stroke-linecap="round">
+              <path d="M108 158 C88 124, 80 92, 86 56"/>
+              <path d="M312 158 C332 124, 340 92, 334 56"/>
+            </g>
+            <!-- Бутоны лаванды слева -->
+            <g fill="#c6a6e3">
+              <ellipse cx="86" cy="54" rx="5" ry="8"/>
+              <ellipse cx="79" cy="68" rx="5" ry="7" transform="rotate(-22 79 68)"/>
+              <ellipse cx="93" cy="69" rx="5" ry="7" transform="rotate(22 93 69)"/>
+              <ellipse cx="78" cy="84" rx="5" ry="7" transform="rotate(-25 78 84)"/>
+              <ellipse cx="93" cy="85" rx="5" ry="7" transform="rotate(25 93 85)"/>
+            </g>
+            <!-- Листочки справа -->
+            <g fill="#7ec288">
+              <ellipse cx="335" cy="56" rx="6" ry="11" transform="rotate(15 335 56)"/>
+              <ellipse cx="324" cy="74" rx="5" ry="10" transform="rotate(-30 324 74)"/>
+              <ellipse cx="343" cy="76" rx="5" ry="10" transform="rotate(35 343 76)"/>
+              <ellipse cx="322" cy="94" rx="5" ry="10" transform="rotate(-30 322 94)"/>
+            </g>
+
+            <!-- Нижний левый брусок (Кофейный скраб) -->
+            <g transform="translate(88, 122)">
+              <rect x="0" y="0" width="124" height="56" rx="12" fill="url(#soapCoffee)" stroke="#f5e6cc" stroke-width="1.5"/>
+              <circle cx="24" cy="18" r="2.2" fill="#3d2312" opacity="0.65"/>
+              <circle cx="42" cy="38" r="2.5" fill="#3d2312" opacity="0.55"/>
+              <circle cx="96" cy="16" r="2" fill="#3d2312" opacity="0.65"/>
+              <circle cx="106" cy="40" r="2.4" fill="#3d2312" opacity="0.55"/>
+              <rect x="46" y="0" width="32" height="56" fill="url(#craftBand)"/>
+              <line x1="46" y1="28" x2="78" y2="28" stroke="#6b4423" stroke-width="2"/>
+            </g>
+
+            <!-- Нижний правый брусок (Оливковое с травами) -->
+            <g transform="translate(208, 122)">
+              <rect x="0" y="0" width="124" height="56" rx="12" fill="url(#soapOlive)" stroke="#f5e6cc" stroke-width="1.5"/>
+              <path d="M18 14 Q28 24 22 36" stroke="#4f753e" stroke-width="2" fill="none" opacity="0.6"/>
+              <circle cx="98" cy="22" r="3" fill="#598247" opacity="0.5"/>
+              <rect x="46" y="0" width="32" height="56" fill="url(#craftBand)"/>
+              <line x1="46" y1="28" x2="78" y2="28" stroke="#6b4423" stroke-width="2"/>
+            </g>
+
+            <!-- Средний брусок (Мед и Овсянка) -->
+            <g transform="translate(132, 74)">
+              <rect x="0" y="0" width="156" height="54" rx="12" fill="url(#soapHoney)" stroke="#fff6e3" stroke-width="1.8"/>
+              <!-- Текстура овсяных хлопьев -->
+              <ellipse cx="28" cy="20" rx="4" ry="2" fill="#b8843b" opacity="0.45" transform="rotate(20 28 20)"/>
+              <ellipse cx="126" cy="34" rx="4.5" ry="2.2" fill="#b8843b" opacity="0.45" transform="rotate(-15 126 34)"/>
+              <ellipse cx="38" cy="39" rx="3.5" ry="1.8" fill="#b8843b" opacity="0.4"/>
+              <!-- Крафтовая этикетка по центру -->
+              <rect x="56" y="0" width="44" height="54" fill="url(#craftBand)"/>
+              <circle cx="78" cy="27" r="13" fill="#1b4d32"/>
+              <path d="M78 19 C73 24, 73 30, 78 35 C83 30, 83 24, 78 19 Z" fill="#ffd089"/>
+            </g>
+
+            <!-- Верхний брусок (Лавандовый релакс) -->
+            <g transform="translate(154, 26)">
+              <rect x="0" y="0" width="112" height="50" rx="12" fill="url(#soapLav)" stroke="#ffffff" stroke-width="1.8"/>
+              <ellipse cx="24" cy="22" rx="3" ry="1.6" fill="#6b468c" opacity="0.55" transform="rotate(-25 24 22)"/>
+              <ellipse cx="88" cy="30" rx="3.2" ry="1.6" fill="#6b468c" opacity="0.55" transform="rotate(30 88 30)"/>
+              <rect x="40" y="0" width="32" height="50" fill="url(#craftBand)"/>
+              <path d="M40 25 L72 25" stroke="#6b4423" stroke-width="2.2"/>
+              <circle cx="56" cy="25" r="4" fill="#ffd089"/>
+            </g>
+
+            <!-- Мыльные пузырьки и золотые искры -->
+            <circle cx="116" cy="48" r="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+            <circle cx="113" cy="45" r="2.2" fill="#ffffff" opacity="0.8"/>
+            <circle cx="304" cy="44" r="11" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+            <circle cx="300" cy="40" r="2.6" fill="#ffffff" opacity="0.85"/>
+            <circle cx="290" cy="76" r="6" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+            <circle cx="130" cy="96" r="5" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+          </svg>
+
           <strong style="font-size:1.2rem;" data-text-slot="heroCardTitle">Крафтове мило від Олега Карпова</strong>
-          <span style="font-size:0.92rem;color:#dce6df;margin-top:6px;" data-text-slot="heroCardSub">Лавандове • Кавовий скраб • Дігтярне • Медове</span>
+          <span style="font-size:0.92rem;color:#dce6df;margin-top:4px;" data-text-slot="heroCardSub">Лавандове • Кавовий скраб • Дігтярне • Медове</span>
         </div>
       </div>
     </div>
@@ -375,7 +476,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Майстерня натурального мила Олега Карпова</span>
+        <span>© 2026 Мастерская натурального мыла Олега Карпова</span>
         <span>Всі права захищено</span>
       </div>
     </div>
