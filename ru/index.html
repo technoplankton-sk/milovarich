@@ -96,9 +96,8 @@
         </div>
       </div>
       <div class="hero-card">
-        <div class="hero-img-placeholder" style="position:relative;padding:18px 20px;">
-          <!-- Рекламная векторная иллюстрация натурального мыла ручной работы -->
-          <svg viewBox="0 0 420 215" style="width:100%;max-width:390px;height:auto;margin-bottom:8px;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
+        <div class="hero-img-placeholder" id="hero-visual-box" style="position:relative;padding:18px 20px;">
+          <svg id="hero-default-svg" viewBox="0 0 420 215" style="width:100%;max-width:390px;height:auto;margin-bottom:8px;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="soapHoney" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#f7dfb3"/>
@@ -121,10 +120,8 @@
                 <stop offset="100%" stop-color="#b8925c"/>
               </linearGradient>
             </defs>
-
             <ellipse cx="210" cy="186" rx="158" ry="18" fill="rgba(0,0,0,0.28)"/>
             <circle cx="210" cy="105" r="88" fill="rgba(255,216,138,0.12)"/>
-
             <g stroke="#9fd4a3" stroke-width="2.5" fill="none" stroke-linecap="round">
               <path d="M108 158 C88 124, 80 92, 86 56"/>
               <path d="M312 158 C332 124, 340 92, 334 56"/>
@@ -142,7 +139,6 @@
               <ellipse cx="343" cy="76" rx="5" ry="10" transform="rotate(35 343 76)"/>
               <ellipse cx="322" cy="94" rx="5" ry="10" transform="rotate(-30 322 94)"/>
             </g>
-
             <g transform="translate(88, 122)">
               <rect x="0" y="0" width="124" height="56" rx="12" fill="url(#soapCoffee)" stroke="#f5e6cc" stroke-width="1.5"/>
               <circle cx="24" cy="18" r="2.2" fill="#3d2312" opacity="0.65"/>
@@ -152,7 +148,6 @@
               <rect x="46" y="0" width="32" height="56" fill="url(#craftBand)"/>
               <line x1="46" y1="28" x2="78" y2="28" stroke="#6b4423" stroke-width="2"/>
             </g>
-
             <g transform="translate(208, 122)">
               <rect x="0" y="0" width="124" height="56" rx="12" fill="url(#soapOlive)" stroke="#f5e6cc" stroke-width="1.5"/>
               <path d="M18 14 Q28 24 22 36" stroke="#4f753e" stroke-width="2" fill="none" opacity="0.6"/>
@@ -160,7 +155,6 @@
               <rect x="46" y="0" width="32" height="56" fill="url(#craftBand)"/>
               <line x1="46" y1="28" x2="78" y2="28" stroke="#6b4423" stroke-width="2"/>
             </g>
-
             <g transform="translate(132, 74)">
               <rect x="0" y="0" width="156" height="54" rx="12" fill="url(#soapHoney)" stroke="#fff6e3" stroke-width="1.8"/>
               <ellipse cx="28" cy="20" rx="4" ry="2" fill="#b8843b" opacity="0.45" transform="rotate(20 28 20)"/>
@@ -170,7 +164,6 @@
               <circle cx="78" cy="27" r="13" fill="#1b4d32"/>
               <path d="M78 19 C73 24, 73 30, 78 35 C83 30, 83 24, 78 19 Z" fill="#ffd089"/>
             </g>
-
             <g transform="translate(154, 26)">
               <rect x="0" y="0" width="112" height="50" rx="12" fill="url(#soapLav)" stroke="#ffffff" stroke-width="1.8"/>
               <ellipse cx="24" cy="22" rx="3" ry="1.6" fill="#6b468c" opacity="0.55" transform="rotate(-25 24 22)"/>
@@ -179,7 +172,6 @@
               <path d="M40 25 L72 25" stroke="#6b4423" stroke-width="2.2"/>
               <circle cx="56" cy="25" r="4" fill="#ffd089"/>
             </g>
-
             <circle cx="116" cy="48" r="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
             <circle cx="113" cy="45" r="2.2" fill="#ffffff" opacity="0.8"/>
             <circle cx="304" cy="44" r="11" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
@@ -412,7 +404,7 @@
             <span data-text-slot="faq4Q">Можно ли оплатить заказ при получении на почте?</span>
             <i data-lucide="chevron-down"></i>
           </button>
-          <div class="faq-a" data-text-slot="faq4A">Да, доступна оплата при получении в отделении Новой Почты (наложенный платеж) или предоплата на карту по желанию покупателя.</div>
+          <div class="faq-a" data-text-slot="faq4A">Да, доступна оплата при получении в отделении Новой Пошти (наложенный платеж) или предоплата на карту по желанию покупателя.</div>
         </div>
       </div>
     </div>
@@ -421,14 +413,14 @@
   <section class="seo-section" id="about">
     <div class="container seo-box" id="seo-dynamic-content">
       <h2>Почему выбирают натуральное мыло ручной работы от Олега Карпова?</h2>
-      <p>Обычное магазинное мыло часто содержит агрессивные поверхностно-активные вещества, которые пересушивают кожу и вызывают ощущение стянутости. В нашей мастерской каждый брусок изготавливается вручную на основе омыленных растительных масел с добавлением нерафинированных уходовых масел, природных глин, меда, кофе и целебных трав.</p>
+      <p>Обычное магазинное мыло часто содержит агрессивные поверхностно-активные вещества, которые пересушивают шкіру и вызывают ощущение стянутости. В нашей мастерской каждый брусок изготавливается вручную на основе омыленных растительных масел с добавлением нерафинированных уходовых масел, природных глин, меда, кофе и целебных трав.</p>
       <p>Мы отправляем заказы из Николаева ежедневно службой Новая Почта в любой город и поселок Украины. По Николаеву возможен самовывоз или быстрая передача в день заказа. Оплата при получении (наложенный платеж) или на карту.</p>
     </div>
   </section>
 
   <section class="cities-section" id="cities">
     <div class="container">
-      <h3 data-i18n="citiesH3">Доставка натурального мыла Новой Почтой по городам Украины:</h3>
+      <h3 data-i18n="citiesH3">Доставка натурального мыла Новой Поштою по городам Украины:</h3>
       <div class="cities-links" id="footer-cities-list"></div>
     </div>
   </section>
