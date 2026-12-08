@@ -37,6 +37,7 @@
         kids: "Дитяче"
       },
       ui: {
+        brandEyebrow: "Інтернет-магазин Миловарич",
         brandTitle: "Мило від Олега Карпова",
         brandSub: "Майстерня натурального мила",
         navCatalog: "Каталог мила",
@@ -86,6 +87,7 @@
         kids: "Детское"
       },
       ui: {
+        brandEyebrow: "Интернет-магазин Миловарич",
         brandTitle: "Мыло от Олега Карпова",
         brandSub: "Мастерская натурального мыла",
         navCatalog: "Каталог мыла",
@@ -135,6 +137,7 @@
         kids: "Kids & Baby"
       },
       ui: {
+        brandEyebrow: "Milovarich Online Store",
         brandTitle: "Soap by Oleg Karpov",
         brandSub: "Natural Craft Soap Workshop",
         navCatalog: "Soap Catalog",
@@ -295,7 +298,6 @@
   function applySiteSettings(settings) {
     if (!settings) return;
 
-    // Замена SVG-иллюстрации на загруженное в админке фото баннера (подписи остаются)
     const heroVisualBox = document.getElementById("hero-visual-box");
     const heroSvg = document.getElementById("hero-default-svg");
     if (heroVisualBox && settings.heroImage) {
