@@ -24,7 +24,6 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
     button, input, select, textarea { font-family: inherit; }
 
-    /* Экран входа */
     .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .login-card { background: var(--white); border: 1.5px solid var(--border); border-radius: 18px; padding: 32px 26px; width: 100%; max-width: 400px; box-shadow: 0 16px 40px rgba(0,0,0,0.1); text-align: center; }
     .login-icon { width: 54px; height: 54px; border-radius: 14px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
@@ -64,7 +63,6 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
 
-    /* Рабочая область админки */
     .admin-app { display: none; min-height: 100vh; }
     .admin-header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 50; }
     .admin-header h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
@@ -111,7 +109,6 @@
 </head>
 <body>
 
-  <!-- 1. Экран входа -->
   <div class="login-screen" id="login-screen">
     <form class="login-card" id="login-form">
       <div class="login-icon"><i data-lucide="lock"></i></div>
@@ -130,7 +127,6 @@
     </form>
   </div>
 
-  <!-- 2. Основной интерфейс админки -->
   <div class="admin-app" id="admin-app">
     <header class="admin-header">
       <h2><i data-lucide="leaf"></i> Админ-панель — Мыло Олега Карпова</h2>
@@ -153,13 +149,13 @@
 
       <main>
         <div class="local-notice" id="local-mode-banner">
-          <strong>Локальный режим (без Firebase):</strong> сейчас ключи базы данных в <code>js/config.js</code> не заполнены. Все изменения сохраняются прямо в вашем браузере.
+          <strong>Локальный режим (без Firebase):</strong> сейчас ключи базы данных в <code>js/config.js</code> заполнены, но при открытии через <code>file://</code> данные также дублируются локально в браузере. При указанных GitHub Owner, Repo и Token фото автоматически загружаются в папку <code>images/</code> вашего репозитория.
         </div>
 
         <!-- ВКЛАДКА 1: ТОВАРЫ -->
         <section class="panel active" id="tab-products">
           <div class="panel-head">
-            <h3>Каталог мыла (автоперевод на EN при сохранении)</h3>
+            <h3>Каталог мыла (автоперевод на EN + загрузка фото в GitHub)</h3>
             <button class="btn btn-primary" id="new-product-btn">+ Добавить новый сорт</button>
           </div>
 
@@ -228,7 +224,7 @@
             </div>
 
             <div class="field">
-              <label>Фотографии товара (автоматически сжимаются для быстрой загрузки)</label>
+              <label>Фотографии товара (при сохранении уходят в папку images/ на GitHub)</label>
               <input type="file" id="prod-photo-input" accept="image/*" multiple>
               <div class="photo-list" id="prod-photo-list"></div>
             </div>
@@ -536,9 +532,8 @@
             <button class="btn btn-primary" id="save-settings-btn">Сохранить настройки</button>
           </div>
 
-          <!-- Блок загрузки/удаления фото на главном баннере вместо SVG -->
           <div class="field" style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <label>Фото на главном баннере (заменяет стандартную иллюстрацию, подписи остаются):</label>
+            <label>Фото на главном баннере (сохраняется в images/hero.webp на GitHub):</label>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
               <input type="file" id="hero-upload-input" accept="image/*">
               <button type="button" class="btn btn-danger btn-sm" id="remove-hero-btn">Удалить фото (вернуть стандартную)</button>
@@ -546,9 +541,8 @@
             <div id="hero-preview-box" style="margin-top:10px;"></div>
           </div>
 
-          <!-- Блок загрузки/удаления общего фона сайта -->
           <div class="field" style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <label>Общее фоновое изображение сайта (можно загрузить фото или удалить фон):</label>
+            <label>Общее фоновое изображение сайта (сохраняется в images/bg.webp на GitHub):</label>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
               <input type="file" id="bg-upload-input" accept="image/*">
               <button type="button" class="btn btn-danger btn-sm" id="remove-bg-btn">Удалить фон сайта</button>
@@ -573,7 +567,7 @@
           </div>
 
           <hr style="border:none;border-top:1.5px solid var(--border);margin:18px 0;">
-          <h4 style="margin-bottom:8px;">GitHub API (для автоматического создания отдельных HTML-страниц товаров и sitemap.xml)</h4>
+          <h4 style="margin-bottom:8px;">GitHub API (для автоматической загрузки фото в папку images/ и создания HTML-страниц товаров)</h4>
           <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Сохраняется в защищенной базе данных и доступно только после входа по паролю.</p>
           <div class="grid-3">
             <div class="field"><label>GitHub Логин (Owner)</label><input type="text" id="gh-owner" placeholder="technoplankton-sk"></div>
@@ -757,7 +751,7 @@
         refreshAllCharCounters();
       }
 
-      function compressImage(file, maxWidth = 900, quality = 0.8) {
+      function compressImage(file, maxWidth = 900, quality = 0.82) {
         return new Promise((resolve) => {
           const reader = new FileReader();
           reader.onload = (e) => {
@@ -783,6 +777,47 @@
       function slugify(text) {
         const map = { а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ye",ж:"zh",з:"z",и:"y",і:"i",ї:"yi",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ь:"",ю:"yu",я:"ya",ы:"y",э:"e",ё:"yo",ъ:"" };
         return text.toLowerCase().split("").map(c => map[c] !== undefined ? map[c] : c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function getGitHubCredentials() {
+        return {
+          ghOwner: (document.getElementById("gh-owner").value || "").trim(),
+          ghRepo: (document.getElementById("gh-repo").value || "").trim(),
+          ghToken: (document.getElementById("gh-token").value || "").trim()
+        };
+      }
+
+      // Автоматическая загрузка картинки (внутри преобразуется в Base64 для GitHub API) в папку images/ репозитория
+      async function uploadImageToGitHub(dataUrl, repoPath) {
+        if (!dataUrl || !dataUrl.startsWith("data:")) return dataUrl;
+        const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
+        if (!ghOwner || !ghRepo || !ghToken) return dataUrl;
+
+        const base64Content = dataUrl.split(",")[1];
+        const apiUrl = `https://api.github.com/repos/${ghOwner}/${ghRepo}/contents/${repoPath}`;
+        const headers = { Authorization: `token ${ghToken}`, "Content-Type": "application/json" };
+
+        let sha = null;
+        const check = await fetch(apiUrl, { headers });
+        if (check.ok) {
+          const existing = await check.json();
+          sha = existing.sha;
+        }
+
+        const resp = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: `Upload ${repoPath}`,
+            content: base64Content,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!resp.ok) {
+          throw new Error(`GitHub upload failed for ${repoPath}`);
+        }
+        return repoPath;
       }
 
       // --- 1. УПРАВЛЕНИЕ ТОВАРАМИ ---
@@ -922,7 +957,8 @@
         const comp = isRu ? p.componentsRU : p.componentsUA;
         const skin = isRu ? p.skinTypeRU : p.skinTypeUA;
         const shelf = isRu ? p.shelfLifeRU : p.shelfLifeUA;
-        const mainImg = (p.images && p.images[0]) || "";
+        const rawImg = (p.images && p.images[0]) || "";
+        const mainImg = (rawImg && !rawImg.startsWith("http") && !rawImg.startsWith("data:")) ? (prefix + rawImg) : rawImg;
 
         return `<!DOCTYPE html>
 <html lang="${isRu ? "ru" : "uk"}">
@@ -973,10 +1009,7 @@
       }
 
       async function syncProductPageToGitHub(product, slug, isDelete = false) {
-        if (!db) return;
-        const setDoc = await db.collection("site_settings").doc("main").get();
-        if (!setDoc.exists) return;
-        const { ghOwner, ghRepo, ghToken } = setDoc.data();
+        const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
         if (!ghOwner || !ghRepo || !ghToken) return;
 
         const paths = [`${slug}.html`, `ru/${slug}.html`];
@@ -1009,7 +1042,7 @@
         const saveBtn = document.getElementById("save-prod-submit-btn");
         const origLabel = saveBtn.textContent;
         saveBtn.disabled = true;
-        saveBtn.textContent = "Переводим на EN и сохраняем...";
+        saveBtn.textContent = "Загружаем фото на GitHub и сохраняем...";
 
         try {
           const existingId = document.getElementById("prod-id").value;
@@ -1026,6 +1059,15 @@
           const fullUA = document.getElementById("prod-full-ua").value.trim();
           const fullRU = document.getElementById("prod-full-ru").value.trim();
 
+          const slug = existingId || slugify(nameUA) + "-" + Date.now().toString().slice(-4);
+
+          const uploadedImages = [];
+          for (let i = 0; i < currentPhotos.length; i++) {
+            const imgPath = `images/products/${slug}-${i + 1}.webp`;
+            const savedUrl = await uploadImageToGitHub(currentPhotos[i], imgPath);
+            uploadedImages.push(savedUrl);
+          }
+
           const [nameEN, aromaEN, componentsEN, skinTypeEN, shortDescEN, fullDescEN] = await Promise.all([
             autoTranslateToEN(nameUA, nameRU),
             autoTranslateToEN(aromaUA, aromaRU),
@@ -1035,7 +1077,6 @@
             autoTranslateToEN(fullUA, fullRU)
           ]);
 
-          const slug = existingId || slugify(nameUA) + "-" + Date.now().toString().slice(-4);
           const purposes = Array.from(document.querySelectorAll("#prod-purposes input:checked")).map(cb => cb.value);
 
           const data = {
@@ -1066,7 +1107,7 @@
             fullDescRU: fullRU,
             fullDescEN,
             purposes,
-            images: currentPhotos.length ? currentPhotos : ["https://placehold.co/600x600/e5dfd3/1b4d32?text=Soap"],
+            images: uploadedImages.length ? uploadedImages : ["https://placehold.co/600x600/e5dfd3/1b4d32?text=Soap"],
             createdAt: existingId ? undefined : new Date().toISOString(),
             updatedAt: new Date().toISOString()
           };
@@ -1074,17 +1115,17 @@
 
           if (db) {
             await db.collection("products").doc(slug).set(data, { merge: true });
-            await syncProductPageToGitHub(data, slug, false);
           } else {
             const idx = productsCache.findIndex(item => item.id === slug);
             if (idx >= 0) productsCache[idx] = { ...productsCache[idx], ...data };
             else productsCache.unshift(data);
             localStorage.setItem("soap_local_products", JSON.stringify(productsCache));
           }
+          await syncProductPageToGitHub(data, slug, false);
 
           document.getElementById("product-form").style.display = "none";
           await loadProducts();
-          alert(`Товар сохранен и автоматически переведен на английский (${nameEN})!`);
+          alert(`Товар сохранен, фото отправлены в images/ на GitHub, перевод на EN готов!`);
         } finally {
           saveBtn.disabled = false;
           saveBtn.textContent = origLabel;
@@ -1514,31 +1555,53 @@
       }
 
       document.getElementById("save-settings-btn").addEventListener("click", async () => {
-        const phoneDisp = document.getElementById("set-phone-disp").value.trim();
-        const phoneRaw = formatPhoneRaw(phoneDisp);
-        const vbPhone = document.getElementById("set-vb-phone").value.trim();
-        const tgContact = document.getElementById("set-tg-contact").value.trim();
+        const btn = document.getElementById("save-settings-btn");
+        const origLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Загружаем фото на GitHub...";
 
-        const settingsObj = {
-          heroImage: currentHeroImage,
-          bgImage: currentBgImage,
-          phoneDisplay: phoneDisp,
-          phoneRaw: phoneRaw,
-          viberPhone: vbPhone,
-          viberUrl: buildViberUrl(vbPhone),
-          telegramContact: tgContact,
-          telegramUrl: buildTelegramUrl(tgContact),
-          ghOwner: document.getElementById("gh-owner").value.trim(),
-          ghRepo: document.getElementById("gh-repo").value.trim(),
-          ghToken: document.getElementById("gh-token").value.trim()
-        };
+        try {
+          const savedHero = currentHeroImage
+            ? await uploadImageToGitHub(currentHeroImage, "images/hero.webp")
+            : "";
+          const savedBg = currentBgImage
+            ? await uploadImageToGitHub(currentBgImage, "images/bg.webp")
+            : "";
 
-        if (db) {
-          await db.collection("site_settings").doc("main").set(settingsObj, { merge: true });
-        } else {
-          localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
+          currentHeroImage = savedHero;
+          currentBgImage = savedBg;
+          renderHeroPreview();
+          renderBgPreview();
+
+          const phoneDisp = document.getElementById("set-phone-disp").value.trim();
+          const phoneRaw = formatPhoneRaw(phoneDisp);
+          const vbPhone = document.getElementById("set-vb-phone").value.trim();
+          const tgContact = document.getElementById("set-tg-contact").value.trim();
+
+          const settingsObj = {
+            heroImage: savedHero,
+            bgImage: savedBg,
+            phoneDisplay: phoneDisp,
+            phoneRaw: phoneRaw,
+            viberPhone: vbPhone,
+            viberUrl: buildViberUrl(vbPhone),
+            telegramContact: tgContact,
+            telegramUrl: buildTelegramUrl(tgContact),
+            ghOwner: document.getElementById("gh-owner").value.trim(),
+            ghRepo: document.getElementById("gh-repo").value.trim(),
+            ghToken: document.getElementById("gh-token").value.trim()
+          };
+
+          if (db) {
+            await db.collection("site_settings").doc("main").set(settingsObj, { merge: true });
+          } else {
+            localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
+          }
+          alert("Настройки, фото баннера и фон сайта сохранены на GitHub!");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origLabel;
         }
-        alert("Настройки, фото баннера, контакты и фон сайта сохранены!");
       });
 
       document.getElementById("backup-json-btn").addEventListener("click", () => {
