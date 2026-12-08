@@ -13,6 +13,12 @@
   let cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
   let db = null;
 
+  function resolveAssetUrl(src) {
+    if (!src) return "";
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("../")) return src;
+    return PREFIX + src;
+  }
+
   const I18N_MAP = {
     ua: {
       inStock: "В наявності",
@@ -310,11 +316,12 @@
         customImg.style.cssText = "width:100%;height:230px;object-fit:cover;border-radius:12px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.22);";
         heroVisualBox.insertBefore(customImg, heroVisualBox.firstChild);
       }
-      customImg.src = settings.heroImage;
+      customImg.src = resolveAssetUrl(settings.heroImage);
     }
 
     if (settings.bgImage) {
-      document.body.style.backgroundImage = `url('${settings.bgImage}')`;
+      const bgUrl = resolveAssetUrl(settings.bgImage);
+      document.body.style.backgroundImage = `url('${bgUrl}')`;
       document.body.classList.add("has-custom-bg");
     }
     if (settings.phoneDisplay) {
@@ -522,7 +529,8 @@
       const name = currentLang === "en" ? (item.nameEN || item.nameUA) : (currentLang === "ru" ? item.nameRU : item.nameUA);
       const desc = currentLang === "en" ? (item.shortDescEN || item.shortDescUA) : (currentLang === "ru" ? item.shortDescRU : item.shortDescUA);
       const aroma = currentLang === "en" ? (item.aromaEN || item.aromaUA) : (currentLang === "ru" ? item.aromaRU : item.aromaUA);
-      const img = (item.images && item.images[0]) ? item.images[0] : "";
+      const rawImg = (item.images && item.images[0]) ? item.images[0] : "";
+      const img = resolveAssetUrl(rawImg);
       const productUrl = `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}${item.slug}.html`;
       const tagsHtml = (item.purposes || []).slice(0, 3)
         .map(code => `<span class="mini-tag">${tr.purposes[code] || code}</span>`)
@@ -725,7 +733,7 @@
         nameRU: item.nameRU,
         nameEN: item.nameEN || item.nameUA,
         price: item.price,
-        image: (item.images && item.images[0]) || "",
+        image: resolveAssetUrl((item.images && item.images[0]) || ""),
         qty: 1
       });
     }
@@ -754,7 +762,7 @@
       const title = currentLang === "en" ? (item.nameEN || item.nameUA) : (currentLang === "ru" ? item.nameRU : item.nameUA);
       return `
         <div class="cart-item">
-          <img src="${item.image}" alt="">
+          <img src="${resolveAssetUrl(item.image)}" alt="">
           <div class="cart-item-info">
             <div class="cart-item-title">${title}</div>
             <div style="font-size:0.9rem;color:var(--primary);font-weight:700;">${item.price * item.qty} ${tr.currency}</div>
