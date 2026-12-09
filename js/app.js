@@ -8,6 +8,7 @@
   let products = [];
   let reviewsList = [];
   let customBlocks = {};
+  let minOrderAmount = 300;
   let activeFilter = "all";
   let currentPage = 1;
   let cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
@@ -39,6 +40,8 @@
       changeCity: "змінити місто",
       deliveryNP: "Новою Поштою з Миколаєва",
       emptyCart: "Кошик поки порожній. Оберіть натуральне мило з каталогу!",
+      minOrderNotice: "Мінімальна сума замовлення: {min} грн. Додайте ще товарів на {diff} грн.",
+      minOrderAlert: "Мінімальна сума замовлення становить {min} грн. Додайте ще товарів на {diff} грн.",
       orderSent: "Дякуємо! Замовлення прийнято. Олег зв'яжеться з вами найближчим часом.",
       purposes: {
         all: "Всі сорти",
@@ -91,6 +94,8 @@
       changeCity: "изменить город",
       deliveryNP: "Новой Почтой из Николаева",
       emptyCart: "Корзина пока пуста. Выберите натуральное мыло из каталога!",
+      minOrderNotice: "Минимальная сумма заказа: {min} грн. Добавьте ещё товаров на {diff} грн.",
+      minOrderAlert: "Минимальная сумма заказа составляет {min} грн. Добавьте ещё товаров на {diff} грн.",
       orderSent: "Спасибо! Заказ принят. Олег свяжется с вами в ближайшее время.",
       purposes: {
         all: "Все сорта",
@@ -143,6 +148,8 @@
       changeCity: "change city",
       deliveryNP: "Nova Poshta from Mykolaiv",
       emptyCart: "Your cart is empty. Choose natural handmade soap from our catalog!",
+      minOrderNotice: "Minimum order amount: {min} UAH. Add {diff} UAH more.",
+      minOrderAlert: "Minimum order amount is {min} UAH. Add {diff} UAH more to place an order.",
       orderSent: "Thank you! Your order has been received. Oleg will contact you shortly.",
       purposes: {
         all: "All Soaps",
@@ -317,6 +324,11 @@
   function applySiteSettings(settings) {
     if (!settings) return;
 
+    const parsedMin = Number(settings.minOrderAmount);
+    if (Number.isFinite(parsedMin) && parsedMin >= 0) {
+      minOrderAmount = parsedMin;
+    }
+
     const heroVisualBox = document.getElementById("hero-visual-box");
     const heroSvg = document.getElementById("hero-default-svg");
     let customImg = document.getElementById("hero-custom-img");
@@ -369,6 +381,8 @@
         if (settings.viberPhone) el.title = `Viber: ${settings.viberPhone}`;
       });
     }
+
+    updateCartUI();
   }
 
   function applyTextBlocks(blocks) {
@@ -804,6 +818,43 @@
     }
   }
 
+  function updateMinOrderUI(total) {
+    const cartFoot = document.querySelector(".cart-foot");
+    if (!cartFoot) return;
+
+    let noticeEl = document.getElementById("min-order-notice");
+    if (!noticeEl) {
+      noticeEl = document.createElement("div");
+      noticeEl.id = "min-order-notice";
+      noticeEl.style.cssText = "padding:9px 12px;border-radius:9px;font-size:0.84rem;font-weight:700;margin-bottom:10px;border:1px solid #e6c675;background:#fff8e6;color:#6e4706;display:none;";
+      const formEl = document.getElementById("checkout-form");
+      if (formEl) cartFoot.insertBefore(noticeEl, formEl);
+    }
+
+    const submitBtn = document.querySelector("#checkout-form button[type='submit']");
+    const tr = T();
+
+    if (!cart.length || minOrderAmount <= 0 || total >= minOrderAmount) {
+      noticeEl.style.display = "none";
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "";
+      }
+      return;
+    }
+
+    const diff = Math.max(0, minOrderAmount - total);
+    noticeEl.textContent = tr.minOrderNotice
+      .replace("{min}", String(minOrderAmount))
+      .replace("{diff}", String(diff));
+    noticeEl.style.display = "block";
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = "0.55";
+    }
+  }
+
   function updateCartUI() {
     const tr = T();
     const count = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -812,6 +863,8 @@
     document.querySelectorAll(".cart-badge").forEach(el => el.textContent = count);
     const totalEl = document.getElementById("cart-total-sum");
     if (totalEl) totalEl.textContent = `${total} ${tr.currency}`;
+
+    updateMinOrderUI(total);
 
     const itemsBox = document.getElementById("cart-items-box");
     if (!itemsBox) return;
@@ -843,6 +896,7 @@
 
   function openCart() {
     applySelectedCity();
+    updateCartUI();
     document.getElementById("cart-drawer")?.classList.add("open");
     document.getElementById("cart-backdrop")?.classList.add("open");
     refreshIcons();
@@ -907,6 +961,18 @@
         e.preventDefault();
         if (!cart.length) return;
 
+        const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        if (minOrderAmount > 0 && totalSum < minOrderAmount) {
+          const diff = Math.max(0, minOrderAmount - totalSum);
+          alert(
+            T().minOrderAlert
+              .replace("{min}", String(minOrderAmount))
+              .replace("{diff}", String(diff))
+          );
+          updateCartUI();
+          return;
+        }
+
         const formData = new FormData(form);
         const order = {
           customerName: formData.get("name"),
@@ -914,7 +980,7 @@
           city: formData.get("city"),
           comment: formData.get("comment") || "",
           items: cart,
-          total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+          total: totalSum,
           page: PAGE_ID,
           lang: currentLang,
           status: "new",
