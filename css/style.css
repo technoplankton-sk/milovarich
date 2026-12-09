@@ -38,19 +38,31 @@ body {
   background-color: var(--bg-page);
   background-size: cover;
   background-position: center top;
-  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--text-dark);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+@media (min-width: 769px) {
+  body.has-custom-bg {
+    background-attachment: fixed;
+  }
 }
 
 body.has-custom-bg::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: rgba(242, 237, 226, 0.86);
+  background: rgba(242, 237, 226, 0.82);
   z-index: -1;
   pointer-events: none;
+}
+
+body.has-custom-bg > * {
+  position: relative;
+  z-index: 1;
 }
 
 a {
@@ -750,7 +762,6 @@ svg.icon {
 .product-title a:hover {
   color: var(--primary);
 }
-
 .product-desc {
   font-size: 0.86rem;
   line-height: 1.45;
