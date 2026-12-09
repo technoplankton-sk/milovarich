@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Админ-панель — Мастерская Олега Карпова</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b4d32'/%3E%3Cpath d='M44 18C28 18 20 27 20 42c6 0 13-3 18-8 5-5 8-12 6-16z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 46l14-14' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
@@ -30,8 +31,21 @@
     .login-card h1 { font-size: 1.35rem; margin-bottom: 6px; }
     .login-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
     .field { margin-bottom: 14px; text-align: left; }
-    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .field-label-actions { display: inline-flex; align-items: center; gap: 6px; }
     .field label { display: block; font-size: 0.84rem; font-weight: 700; }
+    .translate-ua-ru-btn {
+      background: #e4efe8;
+      color: var(--primary);
+      border: 1px solid #b5d1c0;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .translate-ua-ru-btn:hover { background: var(--primary); color: #ffffff; }
     .char-counter { font-size: 0.76rem; font-weight: 700; color: var(--muted); background: var(--bg); padding: 2px 7px; border-radius: 6px; }
     .char-counter.warn { color: #b85d00; background: #fff0d6; }
     .char-counter.limit { color: var(--danger); background: #fde8e8; }
@@ -149,13 +163,12 @@
 
       <main>
         <div class="local-notice" id="local-mode-banner">
-          <strong>Локальный режим (без Firebase):</strong> сейчас ключи базы данных в <code>js/config.js</code> заполнены, но при открытии через <code>file://</code> данные также дублируются локально в браузере. При указанных GitHub Owner, Repo и Token фото автоматически загружаются в папку <code>images/</code> вашего репозитория.
+          <strong>Локальный режим:</strong> при открытии через <code>file://</code> изменения также дублируются в браузере. При заполненных данных GitHub фото, страницы товаров и <code>sitemap.xml</code> обновляются автоматически.
         </div>
 
-        <!-- ВКЛАДКА 1: ТОВАРЫ -->
         <section class="panel active" id="tab-products">
           <div class="panel-head">
-            <h3>Каталог мыла (автоперевод на EN + загрузка фото в GitHub)</h3>
+            <h3>Каталог мыла (автоперевод UA→RU и на EN + sitemap.xml + GitHub)</h3>
             <button class="btn btn-primary" id="new-product-btn">+ Добавить новый сорт</button>
           </div>
 
@@ -164,8 +177,8 @@
             <h4 id="prod-form-title" style="margin-bottom:14px;">Новый сорт мыла</h4>
 
             <div class="grid-2">
-              <div class="field"><label>Название на украинском (UA) *</label><input type="text" id="prod-name-ua" maxlength="60" required><span class="field-hint">Оптимально до 45 символов. Английская версия создастся автоматически при сохранении.</span></div>
-              <div class="field"><label>Название на русском (RU) *</label><input type="text" id="prod-name-ru" maxlength="60" required><span class="field-hint">Оптимально до 45 символов.</span></div>
+              <div class="field"><label>Название на украинском (UA) *</label><input type="text" id="prod-name-ua" maxlength="60" required><span class="field-hint">Оптимально до 45 символов.</span></div>
+              <div class="field"><label>Название на русском (RU) *</label><input type="text" id="prod-name-ru" data-translate-from="prod-name-ua" maxlength="60" required><span class="field-hint">Оптимально до 45 символов.</span></div>
             </div>
 
             <div class="grid-3">
@@ -183,17 +196,17 @@
                 </select>
               </div>
               <div class="field"><label>Срок годности (UA)</label><input type="text" id="prod-shelf-ua" value="12 місяців" maxlength="30"></div>
-              <div class="field"><label>Срок годности (RU)</label><input type="text" id="prod-shelf-ru" value="12 месяцев" maxlength="30"></div>
+              <div class="field"><label>Срок годности (RU)</label><input type="text" id="prod-shelf-ru" data-translate-from="prod-shelf-ua" value="12 месяцев" maxlength="30"></div>
             </div>
 
             <div class="grid-2">
               <div class="field"><label>Аромат (UA)</label><input type="text" id="prod-aroma-ua" maxlength="60" placeholder="Например: Квітковий лавандовий"></div>
-              <div class="field"><label>Аромат (RU)</label><input type="text" id="prod-aroma-ru" maxlength="60" placeholder="Например: Цветочный лавандовый"></div>
+              <div class="field"><label>Аромат (RU)</label><input type="text" id="prod-aroma-ru" data-translate-from="prod-aroma-ua" maxlength="60" placeholder="Например: Цветочный лавандовый"></div>
             </div>
 
             <div class="grid-2">
               <div class="field"><label>Основные компоненты (UA)</label><input type="text" id="prod-comp-ua" maxlength="120" placeholder="Ефірна олія лаванди, оливкова олія..."></div>
-              <div class="field"><label>Основные компоненты (RU)</label><input type="text" id="prod-comp-ru" maxlength="120" placeholder="Эфирное масло лаванды, оливковое масло..."></div>
+              <div class="field"><label>Основные компоненты (RU)</label><input type="text" id="prod-comp-ru" data-translate-from="prod-comp-ua" maxlength="120" placeholder="Эфирное масло лаванды, оливковое масло..."></div>
             </div>
 
             <div class="field">
@@ -210,17 +223,17 @@
 
             <div class="grid-2">
               <div class="field"><label>Тип кожи (UA)</label><input type="text" id="prod-skin-ua" value="Для всіх типів шкіри" maxlength="55"></div>
-              <div class="field"><label>Тип кожи (RU)</label><input type="text" id="prod-skin-ru" value="Для всех типов кожи" maxlength="55"></div>
+              <div class="field"><label>Тип кожи (RU)</label><input type="text" id="prod-skin-ru" data-translate-from="prod-skin-ua" value="Для всех типов кожи" maxlength="55"></div>
             </div>
 
             <div class="grid-2">
               <div class="field"><label>Краткое описание для карточки (UA)</label><textarea id="prod-short-ua" rows="2" maxlength="140"></textarea><span class="field-hint">До 140 символов — помещается в карточку каталога без обрезки.</span></div>
-              <div class="field"><label>Краткое описание для карточки (RU)</label><textarea id="prod-short-ru" rows="2" maxlength="140"></textarea><span class="field-hint">До 140 символов.</span></div>
+              <div class="field"><label>Краткое описание для карточки (RU)</label><textarea id="prod-short-ru" data-translate-from="prod-short-ua" rows="2" maxlength="140"></textarea><span class="field-hint">До 140 символов.</span></div>
             </div>
 
             <div class="grid-2">
               <div class="field"><label>Полное описание и состав для страницы товара (UA)</label><textarea id="prod-full-ua" rows="4" maxlength="1500"></textarea></div>
-              <div class="field"><label>Полное описание и состав для страницы товара (RU)</label><textarea id="prod-full-ru" rows="4" maxlength="1500"></textarea></div>
+              <div class="field"><label>Полное описание и состав для страницы товара (RU)</label><textarea id="prod-full-ru" data-translate-from="prod-full-ua" rows="4" maxlength="1500"></textarea></div>
             </div>
 
             <div class="field">
@@ -238,7 +251,6 @@
           <div id="admin-products-list"></div>
         </section>
 
-        <!-- ВКЛАДКА 2: УПРАВЛЕНИЕ ОТЗЫВАМИ -->
         <section class="panel" id="tab-reviews">
           <div class="panel-head">
             <h3>Отзывы клиентов на сайте</h3>
@@ -265,7 +277,7 @@
               <div class="field"><label>Город (RU)</label><input type="text" id="rev-city-ru" maxlength="30" placeholder="г. Одесса"></div>
             </div>
             <div class="grid-2">
-              <div class="field"><label>Текст отзыва (UA) *</label><textarea rows="3" id="rev-text-ua" maxlength="320" required></textarea><span class="field-hint">До 320 символов. Английский перевод создастся автоматически при сохранении.</span></div>
+              <div class="field"><label>Текст отзыва (UA) *</label><textarea rows="3" id="rev-text-ua" maxlength="320" required></textarea><span class="field-hint">До 320 символов.</span></div>
               <div class="field"><label>Текст отзыва (RU) *</label><textarea rows="3" id="rev-text-ru" maxlength="320" required></textarea><span class="field-hint">До 320 символов.</span></div>
             </div>
             <div style="display:flex;gap:10px;">
@@ -277,7 +289,6 @@
           <div id="admin-reviews-list"></div>
         </section>
 
-        <!-- ВКЛАДКА 3: РЕДАКТИРОВАНИЕ БЛОКОВ ГЛАВНОЙ -->
         <section class="panel" id="tab-blocks">
           <div class="panel-head">
             <h3>Тексты блоков главной страницы (UA / RU + авто EN)</h3>
@@ -286,25 +297,25 @@
               <button class="btn btn-primary" id="save-blocks-btn">Сохранить все блоки</button>
             </div>
           </div>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:16px;">Редактируется только чистый текст — разметку сайта случайно сломать невозможно. При сохранении изменённые тексты автоматически переводятся и для кнопки EN.</p>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:16px;">Редактируется только чистый текст — разметку сайта случайно сломать невозможно.</p>
 
           <div class="block-group">
             <div class="block-group-title"><i data-lucide="sparkles"></i> 1. Первый экран (верхний баннер)</div>
             <div class="grid-2">
-              <div class="field"><label>Зеленая плашка над заголовком (UA)</label><input type="text" data-text-key="heroBadgeUA" maxlength="55"><span class="field-hint">Короткая фраза в 1 строку (до 55 символов).</span></div>
-              <div class="field"><label>Зеленая плашка над заголовком (RU)</label><input type="text" data-text-key="heroBadgeRU" maxlength="55"><span class="field-hint">Короткая фраза в 1 строку (до 55 символов).</span></div>
+              <div class="field"><label>Зеленая плашка над заголовком (UA)</label><input type="text" data-text-key="heroBadgeUA" maxlength="55"></div>
+              <div class="field"><label>Зеленая плашка над заголовком (RU)</label><input type="text" data-text-key="heroBadgeRU" maxlength="55"></div>
             </div>
             <div class="grid-2">
-              <div class="field"><label>Описание под главным заголовком (UA)</label><textarea rows="3" data-text-key="heroSubtitleUA" maxlength="230"></textarea><span class="field-hint">2–3 предложения под названием магазина (до 230 символов).</span></div>
-              <div class="field"><label>Описание под главным заголовком (RU)</label><textarea rows="3" data-text-key="heroSubtitleRU" maxlength="230"></textarea><span class="field-hint">2–3 предложения под названием магазина (до 230 символов).</span></div>
+              <div class="field"><label>Описание под главным заголовком (UA)</label><textarea rows="3" data-text-key="heroSubtitleUA" maxlength="230"></textarea></div>
+              <div class="field"><label>Описание под главным заголовком (RU)</label><textarea rows="3" data-text-key="heroSubtitleRU" maxlength="230"></textarea></div>
             </div>
             <div class="grid-2">
-              <div class="field"><label>Заголовок на баннере справа (UA)</label><input type="text" data-text-key="heroCardTitleUA" maxlength="45"><span class="field-hint">До 45 символов.</span></div>
-              <div class="field"><label>Заголовок на баннере справа (RU)</label><input type="text" data-text-key="heroCardTitleRU" maxlength="45"><span class="field-hint">До 45 символов.</span></div>
+              <div class="field"><label>Заголовок на баннере справа (UA)</label><input type="text" data-text-key="heroCardTitleUA" maxlength="45"></div>
+              <div class="field"><label>Заголовок на баннере справа (RU)</label><input type="text" data-text-key="heroCardTitleRU" maxlength="45"></div>
             </div>
             <div class="grid-2">
-              <div class="field"><label>Подпись на баннере справа (UA)</label><input type="text" data-text-key="heroCardSubUA" maxlength="65"><span class="field-hint">Перечисление популярных сортов (до 65 символов).</span></div>
-              <div class="field"><label>Подпись на баннере справа (RU)</label><input type="text" data-text-key="heroCardSubRU" maxlength="65"><span class="field-hint">Перечисление популярных сортов (до 65 символов).</span></div>
+              <div class="field"><label>Подпись на баннере справа (UA)</label><input type="text" data-text-key="heroCardSubUA" maxlength="65"></div>
+              <div class="field"><label>Подпись на баннере справа (RU)</label><input type="text" data-text-key="heroCardSubRU" maxlength="65"></div>
             </div>
           </div>
 
@@ -461,7 +472,6 @@
           </div>
         </section>
 
-        <!-- ВКЛАДКА 4: SEO ТЕКСТЫ ДЛЯ 24 ГОРОДОВ -->
         <section class="panel" id="tab-seo">
           <div class="panel-head">
             <h3>Уникальные SEO-тексты для городов и главной</h3>
@@ -477,8 +487,8 @@
           </div>
 
           <div class="grid-2">
-            <div class="field"><label>Meta Title для Google (UA)</label><input type="text" id="seo-title-ua" maxlength="75"><span class="field-hint">Рекомендация Google: до 65–75 символов.</span></div>
-            <div class="field"><label>Meta Title для Google (RU)</label><input type="text" id="seo-title-ru" maxlength="75"><span class="field-hint">Рекомендация Google: до 65–75 символов.</span></div>
+            <div class="field"><label>Meta Title для Google (UA)</label><input type="text" id="seo-title-ua" maxlength="75"></div>
+            <div class="field"><label>Meta Title для Google (RU)</label><input type="text" id="seo-title-ru" maxlength="75"></div>
           </div>
           <div class="grid-2">
             <div class="field"><label>Meta Description для Google (UA)</label><textarea rows="2" id="seo-desc-ua" maxlength="170"></textarea></div>
@@ -498,7 +508,6 @@
           </div>
         </section>
 
-        <!-- ВКЛАДКА 5: ЗАКАЗЫ -->
         <section class="panel" id="tab-orders">
           <div class="panel-head">
             <h3>Заказы с сайта (дублируются на olegkarpov078@gmail.com и Novikov666kherson@gmail.com)</h3>
@@ -507,7 +516,6 @@
           <div id="orders-list"></div>
         </section>
 
-        <!-- ВКЛАДКА 6: СТАТИСТИКА ПОСЕЩЕНИЙ -->
         <section class="panel" id="tab-stats">
           <div class="panel-head">
             <h3>Статистика посещений сайта</h3>
@@ -525,7 +533,6 @@
           <div id="stats-details-table"></div>
         </section>
 
-        <!-- ВКЛАДКА 7: БАННЕР, ФОН САЙТА, КОНТАКТЫ И GITHUB API -->
         <section class="panel" id="tab-settings">
           <div class="panel-head">
             <h3>Картинка на баннере, фон сайта, контакты и GitHub API</h3>
@@ -567,7 +574,7 @@
           </div>
 
           <hr style="border:none;border-top:1.5px solid var(--border);margin:18px 0;">
-          <h4 style="margin-bottom:8px;">GitHub API (для автоматической загрузки фото в папку images/ и создания HTML-страниц товаров)</h4>
+          <h4 style="margin-bottom:8px;">GitHub API (для автоматической загрузки фото, создания HTML-страниц товаров и sitemap.xml)</h4>
           <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Сохраняется в защищенной базе данных и доступно только после входа по паролю.</p>
           <div class="grid-3">
             <div class="field"><label>GitHub Логин (Owner)</label><input type="text" id="gh-owner" placeholder="technoplankton-sk"></div>
@@ -589,6 +596,34 @@
   <script>
     (function () {
       if (window.lucide) lucide.createIcons();
+
+      async function translateUKtoRU(textUA) {
+        const clean = (textUA || "").trim();
+        if (!clean) return "";
+        try {
+          const url1 = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=uk&tl=ru&dt=t&q=${encodeURIComponent(clean)}`;
+          const res1 = await fetch(url1);
+          if (res1.ok) {
+            const json1 = await res1.json();
+            if (Array.isArray(json1) && Array.isArray(json1[0])) {
+              const out = json1[0].map(part => part[0]).join("");
+              if (out) return out;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const url2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=uk|ru`;
+          const res2 = await fetch(url2);
+          if (res2.ok) {
+            const json2 = await res2.json();
+            if (json2?.responseData?.translatedText) {
+              return json2.responseData.translatedText;
+            }
+          }
+        } catch (e) {}
+        return clean;
+      }
 
       async function autoTranslateToEN(textUA, textRU) {
         const srcText = (textUA || textRU || "").trim();
@@ -621,7 +656,7 @@
         return srcText;
       }
 
-      function attachCharCounters() {
+      function attachFieldTools() {
         document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(el => {
           const max = Number(el.getAttribute("maxlength"));
           const field = el.closest(".field");
@@ -634,9 +669,38 @@
           label.parentNode.insertBefore(row, label);
           row.appendChild(label);
 
+          const actionsBox = document.createElement("div");
+          actionsBox.className = "field-label-actions";
+          row.appendChild(actionsBox);
+
+          const srcId = el.dataset.translateFrom;
+          if (srcId) {
+            const trBtn = document.createElement("button");
+            trBtn.type = "button";
+            trBtn.className = "translate-ua-ru-btn";
+            trBtn.textContent = "UA → RU";
+            trBtn.title = "Перевести с украинского на русский автоматически";
+            trBtn.addEventListener("click", async () => {
+              const srcEl = document.getElementById(srcId);
+              if (!srcEl || !srcEl.value.trim()) return;
+              const prevText = trBtn.textContent;
+              trBtn.disabled = true;
+              trBtn.textContent = "...";
+              try {
+                const translated = await translateUKtoRU(srcEl.value);
+                el.value = translated.slice(0, max);
+                if (typeof el._updateCharCounter === "function") el._updateCharCounter();
+              } finally {
+                trBtn.disabled = false;
+                trBtn.textContent = prevText;
+              }
+            });
+            actionsBox.appendChild(trBtn);
+          }
+
           const counter = document.createElement("span");
           counter.className = "char-counter";
-          row.appendChild(counter);
+          actionsBox.appendChild(counter);
 
           const updateCount = () => {
             const len = el.value.length;
@@ -658,7 +722,7 @@
         });
       }
 
-      attachCharCounters();
+      attachFieldTools();
 
       const _k = [110, 104, 107, 27, 108, 60, 22, 45, 111];
       function verifyPassword(input) {
@@ -735,7 +799,7 @@
         populateSeoPagesSelect();
         document.getElementById("stats-month-picker").value = new Date().toISOString().slice(0, 7);
 
-        if (!db) {
+        if (!db || window.location.protocol === "file:") {
           document.getElementById("local-mode-banner").style.display = "block";
         }
 
@@ -787,13 +851,10 @@
         };
       }
 
-      // Автоматическая загрузка картинки (внутри преобразуется в Base64 для GitHub API) в папку images/ репозитория
-      async function uploadImageToGitHub(dataUrl, repoPath) {
-        if (!dataUrl || !dataUrl.startsWith("data:")) return dataUrl;
+      async function putGitHubFile(repoPath, contentBase64, message) {
         const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
-        if (!ghOwner || !ghRepo || !ghToken) return dataUrl;
+        if (!ghOwner || !ghRepo || !ghToken) return false;
 
-        const base64Content = dataUrl.split(",")[1];
         const apiUrl = `https://api.github.com/repos/${ghOwner}/${ghRepo}/contents/${repoPath}`;
         const headers = { Authorization: `token ${ghToken}`, "Content-Type": "application/json" };
 
@@ -808,19 +869,55 @@
           method: "PUT",
           headers,
           body: JSON.stringify({
-            message: `Upload ${repoPath}`,
-            content: base64Content,
+            message: message || `Update ${repoPath}`,
+            content: contentBase64,
             ...(sha ? { sha } : {})
           })
         });
+        return resp.ok;
+      }
 
-        if (!resp.ok) {
-          throw new Error(`GitHub upload failed for ${repoPath}`);
-        }
+      async function uploadImageToGitHub(dataUrl, repoPath) {
+        if (!dataUrl || !dataUrl.startsWith("data:")) return dataUrl;
+        const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
+        if (!ghOwner || !ghRepo || !ghToken) return dataUrl;
+
+        const base64Content = dataUrl.split(",")[1];
+        const ok = await putGitHubFile(repoPath, base64Content, `Upload ${repoPath}`);
+        if (!ok) throw new Error(`GitHub upload failed for ${repoPath}`);
         return repoPath;
       }
 
-      // --- 1. УПРАВЛЕНИЕ ТОВАРАМИ ---
+      async function syncSitemapToGitHub() {
+        const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
+        if (!ghOwner || !ghRepo || !ghToken) return;
+
+        const baseUrl = `https://${ghOwner.toLowerCase()}.github.io/${ghRepo}`;
+        const today = new Date().toISOString().slice(0, 10);
+        const urls = [
+          `${baseUrl}/`,
+          `${baseUrl}/index.html`,
+          `${baseUrl}/ru/index.html`
+        ];
+
+        (window.SOAP_CONFIG.cities || []).forEach(c => {
+          urls.push(`${baseUrl}/${c.slug}.html`);
+          urls.push(`${baseUrl}/ru/${c.slug}.html`);
+        });
+
+        productsCache.forEach(p => {
+          if (p.slug) {
+            urls.push(`${baseUrl}/${p.slug}.html`);
+            urls.push(`${baseUrl}/ru/${p.slug}.html`);
+          }
+        });
+
+        const uniqueUrls = Array.from(new Set(urls));
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${uniqueUrls.map(u => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`).join("\n")}\n</urlset>`;
+        const b64 = btoa(unescape(encodeURIComponent(xml)));
+        await putGitHubFile("sitemap.xml", b64, "Update sitemap.xml");
+      }
+
       function renderPhotoThumbs() {
         const box = document.getElementById("prod-photo-list");
         box.innerHTML = currentPhotos.map((src, i) => `
@@ -946,6 +1043,7 @@
           localStorage.setItem("soap_local_products", JSON.stringify(productsCache));
         }
         await loadProducts();
+        await syncSitemapToGitHub();
       };
 
       function buildProductHtml(p, lang) {
@@ -959,6 +1057,8 @@
         const shelf = isRu ? p.shelfLifeRU : p.shelfLifeUA;
         const rawImg = (p.images && p.images[0]) || "";
         const mainImg = (rawImg && !rawImg.startsWith("http") && !rawImg.startsWith("data:")) ? (prefix + rawImg) : rawImg;
+        const backLabel = isRu ? "← Вернуться в каталог" : "← Повернутись до каталогу";
+        const homeHref = `${prefix}${isRu ? "ru/" : ""}index.html#catalog`;
 
         return `<!DOCTYPE html>
 <html lang="${isRu ? "ru" : "uk"}">
@@ -967,41 +1067,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${name} — ${isRu ? "Купить натуральное мыло ручной работы" : "Купити натуральне мило ручної роботи"}</title>
   <meta name="description" content="${(isRu ? p.shortDescRU : p.shortDescUA) || name}">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b4d32'/%3E%3Cpath d='M44 18C28 18 20 27 20 42c6 0 13-3 18-8 5-5 8-12 6-16z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 46l14-14' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="${prefix}css/style.css">
   <script src="https://unpkg.com/lucide@latest"><\/script>
 </head>
 <body data-page="product-${p.slug}">
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <button class="city-trigger" data-open-city-modal>
+        <i data-lucide="map-pin"></i>
+        <span id="delivery-prefix-label">${isRu ? "Доставка:" : "Доставка:"}</span>
+        <span class="city-link" id="current-city-label">${isRu ? "Николаев (изменить город)" : "Миколаїв (змінити місто)"}</span>
+      </button>
+      <div class="topbar-right">
+        <div class="lang-switch">
+          <a href="${prefix}index.html" data-set-lang="ua">UA</a>
+          <a href="${prefix}ru/index.html" data-set-lang="ru">RU</a>
+          <button type="button" data-set-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <header class="header">
     <div class="container header-inner">
-      <a href="${prefix}${isRu ? "ru/" : ""}index.html" class="logo">
-        <div class="logo-icon"><i data-lucide="leaf"></i></div>
-        <div class="logo-text"><strong>${isRu ? "Мыло от Олега Карпова" : "Мило від Олега Карпова"}</strong><span>${isRu ? "Назад в каталог" : "Назад до каталогу"}</span></div>
-      </a>
-      <button class="cart-btn" data-open-cart><i data-lucide="shopping-cart"></i><span>${isRu ? "Корзина" : "Кошик"}</span><span class="cart-badge">0</span></button>
+      <a href="${homeHref}" class="back-catalog-btn">${backLabel}</a>
+      <button class="cart-btn" data-open-cart>
+        <i data-lucide="shopping-cart" style="width:17px;height:17px;"></i>
+        <span data-i18n="cartBtn">${isRu ? "Корзина" : "Кошик"}</span>
+        <span class="cart-badge">0</span>
+      </button>
     </div>
   </header>
-  <main class="container" style="padding:36px 18px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;background:#fff;padding:24px;border-radius:18px;border:1.5px solid var(--border);">
+
+  <main class="container" style="padding:28px 16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;background:#fff;padding:22px;border-radius:18px;border:1.5px solid var(--border);">
       <div><img src="${mainImg}" alt="${name}" style="width:100%;border-radius:14px;"></div>
       <div>
         <span class="mini-tag">${p.inStock ? (isRu ? "В наличии" : "В наявності") : (isRu ? "Закончилось" : "Закінчилось")}</span>
-        <h1 style="font-size:1.9rem;margin:10px 0;">${name}</h1>
-        <div style="font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:16px;">${p.price} грн</div>
-        <p style="margin-bottom:10px;"><strong>${isRu ? "Вес:" : "Вага:"}</strong> ${p.weight} г • <strong>${isRu ? "Срок годности:" : "Термін придатності:"}</strong> ${shelf}</p>
-        <p style="margin-bottom:10px;"><strong>${isRu ? "Аромат:" : "Аромат:"}</strong> ${aroma}</p>
-        <p style="margin-bottom:10px;"><strong>${isRu ? "Основные компоненты:" : "Основні компоненти:"}</strong> ${comp}</p>
-        <p style="margin-bottom:18px;"><strong>${isRu ? "Тип кожи:" : "Тип шкіри:"}</strong> ${skin}</p>
-        <button class="btn btn-primary" data-add-id="${p.id}" style="width:100%;margin-bottom:20px;">${isRu ? "Добавить в корзину" : "Додати в кошик"}</button>
+        <h1 style="font-size:1.85rem;margin:10px 0;">${name}</h1>
+        <div style="font-size:1.55rem;font-weight:800;color:var(--primary);margin-bottom:14px;">${p.price} грн</div>
+        <p style="margin-bottom:8px;"><strong>${isRu ? "Вес:" : "Вага:"}</strong> ${p.weight} г • <strong>${isRu ? "Срок годности:" : "Термін придатності:"}</strong> ${shelf}</p>
+        <p style="margin-bottom:8px;"><strong>${isRu ? "Аромат:" : "Аромат:"}</strong> ${aroma}</p>
+        <p style="margin-bottom:8px;"><strong>${isRu ? "Основные компоненты:" : "Основні компоненти:"}</strong> ${comp}</p>
+        <p style="margin-bottom:16px;"><strong>${isRu ? "Тип кожи:" : "Тип шкіри:"}</strong> ${skin}</p>
+        <button class="btn btn-primary" data-add-id="${p.id}" style="width:100%;margin-bottom:18px;">${isRu ? "Добавить в корзину" : "Додати в кошик"}</button>
         <div style="color:var(--text-muted);line-height:1.6;">${desc}</div>
       </div>
     </div>
-    <section style="margin-top:40px;">
+    <section style="margin-top:36px;">
       <h2 style="margin-bottom:18px;">${isRu ? "Похожие сорта мыла" : "Схожі сорти мила"}</h2>
       <div class="products-grid" id="products-grid"></div>
     </section>
   </main>
+
+  <div class="overlay" id="city-modal-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <strong data-i18n="cityModalTitle">${isRu ? "Выберите ваш город" : "Оберіть ваше місто"}</strong>
+        <button class="close-modal" data-close-city-modal><i data-lucide="x"></i></button>
+      </div>
+      <div class="city-modal-grid" id="city-modal-grid"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="cart-backdrop" data-close-cart></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-head">
+      <strong data-i18n="cartTitle">${isRu ? "Ваша корзина" : "Ваш кошик"}</strong>
+      <button class="close-modal" data-close-cart><i data-lucide="x"></i></button>
+    </div>
+    <div class="cart-subbar">
+      <button type="button" data-cart-catalog>
+        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+        <span data-i18n="cartToCatalog">${isRu ? "Перейти в каталог" : "Перейти до каталогу"}</span>
+      </button>
+      <button type="button" class="clear-cart-btn" data-clear-cart>
+        <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+        <span data-i18n="cartClear">${isRu ? "Очистить корзину" : "Очистити кошик"}</span>
+      </button>
+    </div>
+    <div class="cart-items" id="cart-items-box"></div>
+    <div class="cart-foot">
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.08rem;margin-bottom:12px;">
+        <span data-i18n="cartTotalLabel">${isRu ? "Итого к оплате:" : "Разом до сплати:"}</span>
+        <span id="cart-total-sum">0 грн</span>
+      </div>
+      <form class="order-form" id="checkout-form">
+        <input type="text" name="name" placeholder="${isRu ? "Имя и фамилия" : "Ім'я та прізвище"}" required>
+        <input type="tel" name="phone" placeholder="Телефон (+380...)" required>
+        <input type="text" name="city" id="checkout-city-input" placeholder="${isRu ? "Город и отделение Новой Почты" : "Місто та відділення Нової Пошти"}" required>
+        <input type="text" name="comment" placeholder="${isRu ? "Комментарий" : "Коментар"}">
+        <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="checkoutBtn">${isRu ? "Оформить заказ" : "Оформити замовлення"}</button>
+      </form>
+    </div>
+  </aside>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><\/script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"><\/script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"><\/script>
   <script src="${prefix}js/config.js"><\/script>
   <script src="${prefix}js/app.js"><\/script>
 </body>
@@ -1042,7 +1206,7 @@
         const saveBtn = document.getElementById("save-prod-submit-btn");
         const origLabel = saveBtn.textContent;
         saveBtn.disabled = true;
-        saveBtn.textContent = "Загружаем фото на GitHub и сохраняем...";
+        saveBtn.textContent = "Загружаем фото, страницу и sitemap...";
 
         try {
           const existingId = document.getElementById("prod-id").value;
@@ -1121,18 +1285,19 @@
             else productsCache.unshift(data);
             localStorage.setItem("soap_local_products", JSON.stringify(productsCache));
           }
+
           await syncProductPageToGitHub(data, slug, false);
+          await loadProducts();
+          await syncSitemapToGitHub();
 
           document.getElementById("product-form").style.display = "none";
-          await loadProducts();
-          alert(`Товар сохранен, фото отправлены в images/ на GitHub, перевод на EN готов!`);
+          alert(`Товар сохранен, страницы товара и sitemap.xml обновлены на GitHub!`);
         } finally {
           saveBtn.disabled = false;
           saveBtn.textContent = origLabel;
         }
       });
 
-      // --- 2. УПРАВЛЕНИЕ ОТЗЫВАМИ ---
       document.getElementById("new-review-btn").addEventListener("click", () => {
         document.getElementById("review-form").reset();
         document.getElementById("rev-id").value = "";
@@ -1256,7 +1421,6 @@
         }
       });
 
-      // --- 3. РЕДАКТИРОВАНИЕ БЛОКОВ ГЛАВНОЙ ---
       async function loadBlocks() {
         const defaults = window.SOAP_CONFIG.defaultTextBlocks || {};
         let saved = {};
@@ -1325,7 +1489,6 @@
         }
       });
 
-      // --- 4. SEO ДЛЯ ГЛАВНОЙ И ВСЕХ 24 ГОРОДОВ ---
       function populateSeoPagesSelect() {
         const sel = document.getElementById("seo-page-select");
         const opts = [`<option value="index">Главная страница (index.html)</option>`];
@@ -1401,7 +1564,6 @@
         alert("SEO-тексты для страницы сохранены!");
       });
 
-      // --- 5. ЗАКАЗЫ ---
       async function loadOrders() {
         const box = document.getElementById("orders-list");
         let list = [];
@@ -1432,7 +1594,6 @@
       }
       document.getElementById("refresh-orders-btn").addEventListener("click", loadOrders);
 
-      // --- 6. СТАТИСТИКА ПОСЕЩЕНИЙ ---
       async function loadStats() {
         if (!db) {
           document.getElementById("stats-details-table").innerHTML = `<p style="color:var(--muted);">Статистика посещений начнет накапливаться автоматически после подключения Firebase.</p>`;
@@ -1472,7 +1633,6 @@
       }
       document.getElementById("load-stats-btn").addEventListener("click", loadStats);
 
-      // --- 7. НАСТРОЙКИ, ФОТО НА БАННЕРЕ, ФОН САЙТА, КОНТАКТЫ И БЭКАП ---
       function renderHeroPreview() {
         const box = document.getElementById("hero-preview-box");
         box.innerHTML = currentHeroImage
@@ -1558,7 +1718,7 @@
         const btn = document.getElementById("save-settings-btn");
         const origLabel = btn.textContent;
         btn.disabled = true;
-        btn.textContent = "Загружаем фото на GitHub...";
+        btn.textContent = "Загружаем фото и обновляем sitemap...";
 
         try {
           const savedHero = currentHeroImage
@@ -1597,7 +1757,8 @@
           } else {
             localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
           }
-          alert("Настройки, фото баннера и фон сайта сохранены на GitHub!");
+          await syncSitemapToGitHub();
+          alert("Настройки, фото и sitemap.xml сохранены!");
         } finally {
           btn.disabled = false;
           btn.textContent = origLabel;
