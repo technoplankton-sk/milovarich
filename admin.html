@@ -739,6 +739,8 @@
       let currentPhotos = [];
       let currentHeroImage = "";
       let currentBgImage = "";
+      let heroDirty = false;
+      let bgDirty = false;
 
       const passInput = document.getElementById("admin-pass-input");
       const togglePassCheckbox = document.getElementById("toggle-pass-checkbox");
@@ -884,7 +886,10 @@
       }
 
       async function uploadImageToGitHub(dataUrl, repoPath) {
-        if (!dataUrl || !dataUrl.startsWith("data:")) return dataUrl;
+        if (!dataUrl) return "";
+        if (!dataUrl.startsWith("data:")) {
+          return withCacheBust(dataUrl);
+        }
         const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
         if (!ghOwner || !ghRepo || !ghToken) return dataUrl;
 
@@ -1651,11 +1656,14 @@
         const file = e.target.files[0];
         if (!file) return;
         currentHeroImage = await compressImage(file, 1000, 0.82);
+        heroDirty = true;
         renderHeroPreview();
       });
 
       document.getElementById("remove-hero-btn").addEventListener("click", () => {
         currentHeroImage = "";
+        document.getElementById("hero-upload-input").value = "";
+        heroDirty = true;
         renderHeroPreview();
       });
 
@@ -1670,11 +1678,14 @@
         const file = e.target.files[0];
         if (!file) return;
         currentBgImage = await compressImage(file, 1600, 0.78);
+        bgDirty = true;
         renderBgPreview();
       });
 
       document.getElementById("remove-bg-btn").addEventListener("click", () => {
         currentBgImage = "";
+        document.getElementById("bg-upload-input").value = "";
+        bgDirty = true;
         renderBgPreview();
       });
 
@@ -1708,8 +1719,12 @@
         } else {
           s = JSON.parse(localStorage.getItem("soap_local_settings") || "{}");
         }
-        currentHeroImage = s.heroImage ? withCacheBust(s.heroImage) : "";
-        currentBgImage = s.bgImage ? withCacheBust(s.bgImage) : "";
+        if (!heroDirty) {
+          currentHeroImage = s.heroImage ? withCacheBust(s.heroImage) : "";
+        }
+        if (!bgDirty) {
+          currentBgImage = s.bgImage ? withCacheBust(s.bgImage) : "";
+        }
         renderHeroPreview();
         renderBgPreview();
         document.getElementById("set-phone-disp").value = s.phoneDisplay || window.SOAP_CONFIG.phoneDisplay;
@@ -1737,6 +1752,8 @@
 
           currentHeroImage = savedHero;
           currentBgImage = savedBg;
+          heroDirty = false;
+          bgDirty = false;
           renderHeroPreview();
           renderBgPreview();
 
@@ -1756,7 +1773,8 @@
             telegramUrl: buildTelegramUrl(tgContact),
             ghOwner: document.getElementById("gh-owner").value.trim(),
             ghRepo: document.getElementById("gh-repo").value.trim(),
-            ghToken: document.getElementById("gh-token").value.trim()
+            ghToken: document.getElementById("gh-token").value.trim(),
+            updatedAt: Date.now()
           };
 
           localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
