@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Интернет-магазин Мыловарыч — Натуральное мыло ручной работы от Олега Карпова</title>
-  <meta name="description" content="Интернет-магазин Мыловарыч: натуральное мыло ручной работы из экологичных растительных масел, трав, меда и эфирных масел от мастера Олега Карпова. Доставка Новой Почтой по всей Украине.">
+  <title>Натуральное мыло ручной работы — Купить мыло от Олега Карпова | Доставка по Украине</title>
+  <meta name="description" content="Купить натуральное мыло ручной работы от мастера Олега Карпова. Сорта для лица, тела, волос и детей. Быстрая доставка Новой Почтой по всей Украине.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b4d32'/%3E%3Cpath d='M44 18C28 18 20 27 20 42c6 0 13-3 18-8 5-5 8-12 6-16z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 46l14-14' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="alternate" hreflang="uk" href="../index.html">
-  <link rel="alternate" hreflang="ru" href="index.html">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=1209">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body data-page="index">
 
+  <!-- Top Bar -->
   <div class="topbar">
     <div class="container topbar-inner">
-      <button class="city-trigger" data-open-city-modal>
+      <button class="city-trigger" type="button" data-open-city-modal>
         <i data-lucide="map-pin"></i>
         <span id="delivery-prefix-label">Доставка:</span>
         <span class="city-link" id="current-city-label">Николаев (изменить город)</span>
       </button>
+
       <div class="topbar-right">
-        <div class="lang-switch">
+        <div class="lang-switch" aria-label="Language switcher">
           <a href="../index.html" data-set-lang="ua">UA</a>
           <a href="index.html" class="active" data-set-lang="ru">RU</a>
           <button type="button" data-set-lang="en">EN</button>
@@ -30,11 +30,12 @@
     </div>
   </div>
 
+  <!-- Header -->
   <header class="header">
     <div class="container header-inner">
       <a href="index.html" class="logo">
         <div class="logo-icon">
-          <i data-lucide="leaf" style="width:22px;height:22px;"></i>
+          <i data-lucide="leaf"></i>
         </div>
         <div class="logo-text">
           <span class="logo-eyebrow" data-i18n="brandEyebrow">Интернет-магазин Мыловарыч</span>
@@ -45,12 +46,12 @@
 
       <nav class="nav" id="main-nav">
         <a href="#catalog" data-i18n="navCatalog">Каталог мыла</a>
-        <a href="#guide" data-i18n="navGuide">Подбор по типу</a>
+        <a href="#skin-guide" data-i18n="navGuide">Подбор по типу</a>
         <a href="#process" data-i18n="navProcess">Как варим</a>
         <a href="#reviews" data-i18n="navReviews">Отзывы</a>
         <a href="#faq" data-i18n="navFaq">Вопросы</a>
         <a href="tel:+380970000000" class="nav-mobile-phone" data-site-phone>
-          <i data-lucide="phone" style="width:16px;height:16px;"></i>
+          <i data-lucide="phone"></i>
           <span>+38 (097) 000-00-00</span>
         </a>
       </nav>
@@ -58,141 +59,68 @@
       <div class="header-actions">
         <div class="contacts-group">
           <a href="tel:+380970000000" class="header-phone" data-site-phone>
-            <i data-lucide="phone" style="width:17px;height:17px;"></i>
+            <i data-lucide="phone" style="width:16px;height:16px;"></i>
             <span>+38 (097) 000-00-00</span>
           </a>
-          <a href="https://t.me/olegkarpov_soap" target="_blank" rel="noopener" class="messenger-btn tg" data-site-tg title="Написать в Telegram" aria-label="Telegram">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          <a href="https://t.me/olegkarpov_soap" target="_blank" rel="noopener" class="messenger-btn tg" title="Telegram" aria-label="Telegram" data-site-tg>
+            <i data-lucide="send" style="width:17px;height:17px;"></i>
           </a>
-          <a href="viber://chat?number=%2B380970000000" class="messenger-btn vb" data-site-vb title="Написать в Viber" aria-label="Viber">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 0C5.5 0 .9 4.2.9 9.7c0 3 1.4 5.7 3.7 7.5v3.6c0 .5.6.8 1 .5l3.2-2.2c.8.2 1.7.3 2.6.3 5.9 0 10.5-4.2 10.5-9.7S17.3 0 11.4 0zm5.3 13.8c-.3.8-1.5 1.5-2.1 1.6-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.5-4.8-5.7-5-.2-.2-1.4-1.8-1.4-3.5 0-1.7.9-2.5 1.2-2.8.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.8 1.8.3.2.5.1.7-.1.2-.2.9-1 1.1-1.4.2-.3.5-.3.8-.2.3.1 2 .9 2.3 1.1.3.2.6.2.7.4.1.2.1.9-.2 1.7z"/></svg>
+          <a href="viber://chat?number=%2B380970000000" target="_blank" rel="noopener" class="messenger-btn vb" title="Viber" aria-label="Viber" data-site-vb>
+            <i data-lucide="message-circle" style="width:17px;height:17px;"></i>
           </a>
         </div>
 
-        <button class="cart-btn" data-open-cart>
+        <button class="cart-btn" type="button" data-open-cart aria-label="Корзина">
           <i data-lucide="shopping-cart" style="width:17px;height:17px;"></i>
           <span data-i18n="cartBtn">Корзина</span>
-          <span class="cart-badge">0</span>
+          <span class="cart-badge" id="cart-count-badge">0</span>
         </button>
-        <button class="burger-btn" id="burger-btn" aria-label="Меню">
+
+        <button class="burger-btn" type="button" id="burger-btn" aria-label="Меню">
           <i data-lucide="menu"></i>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Hero Section -->
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="hero-badge">
+        <div class="hero-badge">
           <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
           <span data-text-slot="heroBadge">100% натуральный состав • Ручная работа</span>
-        </span>
+        </div>
         <h1 id="page-h1" data-i18n="heroH1">Натуральное мыло ручной работы</h1>
-        <p data-text-slot="heroSubtitle">Сварено с любовью мастером Олегом Карповым из экологичных растительных масел, отваров трав, натурального меда и эфирных масел. Без сульфатов, парабенов и синтетических красителей.</p>
+        <p data-text-slot="heroSubtitle">
+          Сварено с любовью мастером Олегом Карповым из экологичных растительных масел, отваров трав, натурального меда и эфирных масел. Без сульфатов, парабенов и синтетических красителей.
+        </p>
         <div class="hero-btns">
           <a href="#catalog" class="btn btn-primary">
             <span data-i18n="heroBtnCatalog">Перейти в каталог</span>
             <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
           </a>
-          <button class="btn btn-outline" data-open-city-modal>
-            <i data-lucide="map-pin" style="width:17px;height:17px;"></i>
+          <button class="btn btn-outline" type="button" data-open-city-modal>
+            <i data-lucide="map-pin" style="width:18px;height:18px;"></i>
             <span data-i18n="heroBtnCity">Выбрать свой город</span>
           </button>
         </div>
       </div>
-      <div class="hero-card">
-        <div class="hero-img-placeholder" id="hero-visual-box" style="position:relative;padding:18px 20px;">
-          <svg id="hero-default-svg" viewBox="0 0 420 215" style="width:100%;max-width:390px;height:auto;margin-bottom:8px;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="soapHoney" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f7dfb3"/>
-                <stop offset="100%" stop-color="#e3b671"/>
-              </linearGradient>
-              <linearGradient id="soapLav" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#e5d7f2"/>
-                <stop offset="100%" stop-color="#b99cd4"/>
-              </linearGradient>
-              <linearGradient id="soapCoffee" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#a87c56"/>
-                <stop offset="100%" stop-color="#6e4a2e"/>
-              </linearGradient>
-              <linearGradient id="soapOlive" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#cde0c1"/>
-                <stop offset="100%" stop-color="#8fb37d"/>
-              </linearGradient>
-              <linearGradient id="craftBand" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#d8b98a"/>
-                <stop offset="100%" stop-color="#b8925c"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="210" cy="186" rx="158" ry="18" fill="rgba(0,0,0,0.28)"/>
-            <circle cx="210" cy="105" r="88" fill="rgba(255,216,138,0.12)"/>
-            <g stroke="#9fd4a3" stroke-width="2.5" fill="none" stroke-linecap="round">
-              <path d="M108 158 C88 124, 80 92, 86 56"/>
-              <path d="M312 158 C332 124, 340 92, 334 56"/>
-            </g>
-            <g fill="#c6a6e3">
-              <ellipse cx="86" cy="54" rx="5" ry="8"/>
-              <ellipse cx="79" cy="68" rx="5" ry="7" transform="rotate(-22 79 68)"/>
-              <ellipse cx="93" cy="69" rx="5" ry="7" transform="rotate(22 93 69)"/>
-              <ellipse cx="78" cy="84" rx="5" ry="7" transform="rotate(-25 78 84)"/>
-              <ellipse cx="93" cy="85" rx="5" ry="7" transform="rotate(25 93 85)"/>
-            </g>
-            <g fill="#7ec288">
-              <ellipse cx="335" cy="56" rx="6" ry="11" transform="rotate(15 335 56)"/>
-              <ellipse cx="324" cy="74" rx="5" ry="10" transform="rotate(-30 324 74)"/>
-              <ellipse cx="343" cy="76" rx="5" ry="10" transform="rotate(35 343 76)"/>
-              <ellipse cx="322" cy="94" rx="5" ry="10" transform="rotate(-30 322 94)"/>
-            </g>
-            <g transform="translate(88, 122)">
-              <rect x="0" y="0" width="124" height="56" rx="12" fill="url(#soapCoffee)" stroke="#f5e6cc" stroke-width="1.5"/>
-              <circle cx="24" cy="18" r="2.2" fill="#3d2312" opacity="0.65"/>
-              <circle cx="42" cy="38" r="2.5" fill="#3d2312" opacity="0.55"/>
-              <circle cx="96" cy="16" r="2" fill="#3d2312" opacity="0.65"/>
-              <circle cx="106" cy="40" r="2.4" fill="#3d2312" opacity="0.55"/>
-              <rect x="46" y="0" width="32" height="56" fill="url(#craftBand)"/>
-              <line x1="46" y1="28" x2="78" y2="28" stroke="#6b4423" stroke-width="2"/>
-            </g>
-            <g transform="translate(208, 122)">
-              <rect x="0" y="0" width="124" height="56" rx="12" fill="url(#soapOlive)" stroke="#f5e6cc" stroke-width="1.5"/>
-              <path d="M18 14 Q28 24 22 36" stroke="#4f753e" stroke-width="2" fill="none" opacity="0.6"/>
-              <circle cx="98" cy="22" r="3" fill="#598247" opacity="0.5"/>
-              <rect x="46" y="0" width="32" height="56" fill="url(#craftBand)"/>
-              <line x1="46" y1="28" x2="78" y2="28" stroke="#6b4423" stroke-width="2"/>
-            </g>
-            <g transform="translate(132, 74)">
-              <rect x="0" y="0" width="156" height="54" rx="12" fill="url(#soapHoney)" stroke="#fff6e3" stroke-width="1.8"/>
-              <ellipse cx="28" cy="20" rx="4" ry="2" fill="#b8843b" opacity="0.45" transform="rotate(20 28 20)"/>
-              <ellipse cx="126" cy="34" rx="4.5" ry="2.2" fill="#b8843b" opacity="0.45" transform="rotate(-15 126 34)"/>
-              <ellipse cx="38" cy="39" rx="3.5" ry="1.8" fill="#b8843b" opacity="0.4"/>
-              <rect x="56" y="0" width="44" height="54" fill="url(#craftBand)"/>
-              <circle cx="78" cy="27" r="13" fill="#1b4d32"/>
-              <path d="M78 19 C73 24, 73 30, 78 35 C83 30, 83 24, 78 19 Z" fill="#ffd089"/>
-            </g>
-            <g transform="translate(154, 26)">
-              <rect x="0" y="0" width="112" height="50" rx="12" fill="url(#soapLav)" stroke="#ffffff" stroke-width="1.8"/>
-              <ellipse cx="24" cy="22" rx="3" ry="1.6" fill="#6b468c" opacity="0.55" transform="rotate(-25 24 22)"/>
-              <ellipse cx="88" cy="30" rx="3.2" ry="1.6" fill="#6b468c" opacity="0.55" transform="rotate(30 88 30)"/>
-              <rect x="40" y="0" width="32" height="50" fill="url(#craftBand)"/>
-              <path d="M40 25 L72 25" stroke="#6b4423" stroke-width="2.2"/>
-              <circle cx="56" cy="25" r="4" fill="#ffd089"/>
-            </g>
-            <circle cx="116" cy="48" r="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
-            <circle cx="113" cy="45" r="2.2" fill="#ffffff" opacity="0.8"/>
-            <circle cx="304" cy="44" r="11" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
-            <circle cx="300" cy="40" r="2.6" fill="#ffffff" opacity="0.85"/>
-            <circle cx="290" cy="76" r="6" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
-            <circle cx="130" cy="96" r="5" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
-          </svg>
 
-          <strong style="font-size:1.2rem;" data-text-slot="heroCardTitle">Крафтовое мыло от Олега Карпова</strong>
-          <span style="font-size:0.92rem;color:#dce6df;margin-top:4px;" data-text-slot="heroCardSub">Лавандовое • Кофейный скраб • Дегтярное • Медовое</span>
+      <div class="hero-card">
+        <div class="hero-img-placeholder" id="hero-visual-box">
+          <svg id="hero-default-svg" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-bottom:12px;opacity:0.95;">
+            <path d="M12 3c-4.5 5.2-7 8.8-7 12a7 7 0 0 0 14 0c0-3.2-2.5-6.8-7-12z"/>
+            <path d="M12 19a3 3 0 0 0 3-3"/>
+          </svg>
+          <strong style="font-size:1.15rem;" data-text-slot="heroCardTitle">Крафтовое мыло от Олега Карпова</strong>
+          <span style="font-size:0.88rem;opacity:0.9;margin-top:4px;" data-text-slot="heroCardSub">Лавандовое • Кофейный скраб • Дегтярное • Медовое</span>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Features Strip -->
   <section class="features">
     <div class="container features-grid">
       <div class="feature-item">
@@ -203,7 +131,7 @@
         </div>
       </div>
       <div class="feature-item">
-        <div class="feature-icon"><i data-lucide="hand-heart"></i></div>
+        <div class="feature-icon"><i data-lucide="hand"></i></div>
         <div>
           <strong data-text-slot="feat2Title">Ручная работа</strong>
           <span data-text-slot="feat2Sub">Небольшие свежие партии с контролем качества</span>
@@ -220,30 +148,31 @@
         <div class="feature-icon"><i data-lucide="gift"></i></div>
         <div>
           <strong data-text-slot="feat4Title">Крафтовая упаковка</strong>
-          <span data-text-slot="feat4Sub">Готовый вариант для подарунка близким</span>
+          <span data-text-slot="feat4Sub">Готовый вариант для подарка близким</span>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Catalog Section -->
   <section class="catalog-section" id="catalog">
     <div class="container">
       <div class="section-head">
         <h2 data-i18n="catalogH2">Наш ассортимент натурального мыла</h2>
-        <span class="delivery-hint" id="city-delivery-hint">
-          <i data-lucide="truck" style="width:16px;height:16px;"></i>
-          <span id="city-delivery-hint-text">Доставка по всей Украине Новой Почтой</span>
-        </span>
+        <div class="delivery-hint">
+          <i data-lucide="package-check" style="width:17px;height:17px;"></i>
+          <span id="city-delivery-hint-text" data-i18n="catalogHint">Доставка по всей Украине Новой Почтой</span>
+        </div>
       </div>
 
       <div class="filters-wrap" id="purpose-filters">
-        <button class="filter-chip active" data-filter="all">Все сорта</button>
-        <button class="filter-chip" data-filter="body">Для тела</button>
-        <button class="filter-chip" data-filter="face">Для лица</button>
-        <button class="filter-chip" data-filter="hands">Для рук</button>
-        <button class="filter-chip" data-filter="hair">Для волос</button>
-        <button class="filter-chip" data-filter="intimate">Для интимной гигиены</button>
-        <button class="filter-chip" data-filter="kids">Детское</button>
+        <button class="filter-chip active" type="button" data-filter="all">Все сорта</button>
+        <button class="filter-chip" type="button" data-filter="body">Для тела</button>
+        <button class="filter-chip" type="button" data-filter="face">Для лица</button>
+        <button class="filter-chip" type="button" data-filter="hands">Для рук</button>
+        <button class="filter-chip" type="button" data-filter="hair">Для волос</button>
+        <button class="filter-chip" type="button" data-filter="intimate">Интимная гигиена</button>
+        <button class="filter-chip" type="button" data-filter="kids">Детское</button>
       </div>
 
       <div class="products-grid" id="products-grid"></div>
@@ -251,122 +180,135 @@
     </div>
   </section>
 
-  <section class="section-block bg-white" id="guide">
+  <!-- Skin Type Guide Section -->
+  <section class="section-block bg-cream" id="skin-guide">
     <div class="container">
       <div class="section-center-head">
-        <span class="eyebrow">Удобный выбор</span>
+        <span class="eyebrow">Подбор ухода</span>
         <h2 data-text-slot="guideTitle">Подберите мыло под ваши задачи</h2>
-        <p data-text-slot="guideSub">Нажмите на нужную категорию, чтобы мгновенно отфильтровать подходящие сорта в каталоге выше</p>
+        <p data-text-slot="guideSub">Каждый сорт разработан с учетом особенностей кожи и волос — выберите нужное направление в один клик</p>
       </div>
+
       <div class="guide-grid">
         <div class="guide-card" data-jump-filter="face">
           <div class="guide-card-top">
-            <div class="guide-icon"><i data-lucide="sparkles"></i></div>
+            <div class="guide-icon"><i data-lucide="smile"></i></div>
             <h3>Для умывания лица</h3>
           </div>
-          <p>Мягкие сорта с оливковым маслом, глинами и отварами трав. Очищают поры без чувства стянутости и сухости.</p>
+          <p>Деликатные сорта на основе оливкового масла, белой/голубой глины и травяных отваров. Мягко очищают поры без чувства сухости и стянутости.</p>
           <span class="guide-link">Показать сорта для лица →</span>
         </div>
+
         <div class="guide-card" data-jump-filter="body">
           <div class="guide-card-top">
-            <div class="guide-icon"><i data-lucide="heart"></i></div>
+            <div class="guide-icon"><i data-lucide="sparkles"></i></div>
             <h3>Для тела и душа</h3>
           </div>
-          <p>Питательное и скраб-мыло с молотым кофе, овсянкой и маслом ши для гладкости и тонуса кожи.</p>
+          <p>Питательное мыло и скраб-мыло с молотым кофе, овсяными хлопьями и маслом ши для гладкости, упругости и свежести кожи после душа.</p>
           <span class="guide-link">Показать сорта для тела →</span>
         </div>
+
         <div class="guide-card" data-jump-filter="hair">
           <div class="guide-card-top">
             <div class="guide-icon"><i data-lucide="wind"></i></div>
-            <h3>Для волос (мыло-шампунь)</h3>
+            <h3>Для волос (шампуневое)</h3>
           </div>
-          <p>Натуральные бруски на касторовом и репейном масле для укрепления корней, объема и борьбы с перхотью.</p>
-          <span class="guide-link">Показать мыло для волос →</span>
+          <p>Твердое натуральное мыло-шампунь с репейным и касторовым маслами для укрепления корней, объема и бережного очищения кожи головы.</p>
+          <span class="guide-link">Показать шампуневое мыло →</span>
         </div>
+
         <div class="guide-card" data-jump-filter="intimate">
           <div class="guide-card-top">
             <div class="guide-icon"><i data-lucide="shield-check"></i></div>
             <h3>Для интимной гигиены</h3>
           </div>
-          <p>Деликатные гипоаллергенные рецептуры с отваром череды, ромашки и дегтем без агрессивных отдушек.</p>
+          <p>Особо мягкие рецептуры с отваром ромашки, череды и березовым дегтем без агрессивных компонентов для ежедневного деликатного ухода.</p>
           <span class="guide-link">Показать деликатные сорта →</span>
         </div>
+
         <div class="guide-card" data-jump-filter="hands">
           <div class="guide-card-top">
             <div class="guide-icon"><i data-lucide="hand"></i></div>
             <h3>Для частого мытья рук</h3>
           </div>
-          <p>Защищают кожу рук от пересыхания и трещин даже при частом использовании в течение дня.</p>
-          <span class="guide-link">Показать сорта для рук →</span>
+          <p>Сохраняет естественный защитный барьер, смягчает кутикулу и предотвращает пересушивание даже при частом мытье рук в течение дня.</p>
+          <span class="guide-link">Показать мыло для рук →</span>
         </div>
+
         <div class="guide-card" data-jump-filter="kids">
           <div class="guide-card-top">
-            <div class="guide-icon"><i data-lucide="baby"></i></div>
+            <div class="guide-icon"><i data-lucide="heart"></i></div>
             <h3>Детское и гипоаллергенное</h3>
           </div>
-          <p>Сварено без эфирных масел и красителей на овсяном молочке и миндальном масле для самой нежной кожи.</p>
+          <p>Без эфирных масел и красителей — на овсяном молоке и масле сладкого миндаля для нежной и чувствительной кожи.</p>
           <span class="guide-link">Показать детское мыло →</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section-block bg-cream" id="process">
+  <!-- Process Section -->
+  <section class="section-block bg-white" id="process">
     <div class="container">
       <div class="section-center-head">
         <span class="eyebrow">Технология мастерской</span>
-        <h2 data-text-slot="procTitle">Как создается каждый брусок мыла</h2>
-        <p data-text-slot="procSub">Никакой промышленной мыльной основы — только полноценное омыление натуральных растительных масел с нуля</p>
+        <h2 data-text-slot="procTitle">Как создается каждый брусок</h2>
+        <p data-text-slot="procSub">Мы варим мыло небольшими партиями, придерживаясь классической рецептуры и контролируя каждый этап — от выбора масла до вызревания</p>
       </div>
+
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-num">01</div>
-          <h3 data-text-slot="step1Title">Отбор свежих масел и трав</h3>
-          <p data-text-slot="step1Text">Используем оливковое, кокосовое, пальмоядровое, миндальное масла, масло ши, натуральный мед и отвары целебных трав.</p>
+          <h3 data-text-slot="step1Title">Отбор натурального сырья</h3>
+          <p data-text-slot="step1Text">Используем нерафинированные растительные масла, отвары лекарственных трав, мед, глины, кофе и натуральные эфирные масла.</p>
         </div>
         <div class="step-card">
           <div class="step-num">02</div>
-          <h3 data-text-slot="step2Title">Варка небольшими партиями</h3>
-          <p data-text-slot="step2Text">Каждая партия готовится вручную мастером Олегом Карповым с точным соблюдением температуры, чтобы сохранить витамины масел.</p>
+          <h3 data-text-slot="step2Title">Сваривание с заботой</h3>
+          <p data-text-slot="step2Text">Каждая партия готовится вручную с точным соблюдением температурного режима, чтобы сохранить полезные свойства компонентов.</p>
         </div>
         <div class="step-card">
           <div class="step-num">03</div>
-          <h3 data-text-slot="step3Title">Созревание 4–6 недель</h3>
-          <p data-text-slot="step3Text">Мыло проходит естественный процесс вызревания на деревянных стеллажах, приобретая мягкий pH и густую кремовую пену.</p>
+          <h3 data-text-slot="step3Title">Вызревание и нарезка</h3>
+          <p data-text-slot="step3Text">Бруски проходят естественную стабилизацию и сушку, приобретая плотную текстуру, стойкую пену и мягкое действие на кожу.</p>
         </div>
         <div class="step-card">
           <div class="step-num">04</div>
-          <h3 data-text-slot="step4Title">Ручная нарезка и крафт</h3>
-          <p data-text-slot="step4Text">Нарезаем бруски весом 100–120 г, упаковываем в дышащую крафтовую бумагу и отправляем Новой Почтой в день заказа.</p>
+          <h3 data-text-slot="step4Title">Упаковка и отправка</h3>
+          <p data-text-slot="step4Text">Надежно упаковываем каждый заказ и оперативно отправляем Новой Почтой из Николаева по всей Украине.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section-block bg-white" id="gifts">
+  <!-- Gift Sets Banner -->
+  <section class="section-block bg-cream" id="gifts">
     <div class="container">
       <div class="gift-banner">
         <div>
           <h2 data-text-slot="giftTitle">Подарочные наборы натурального мыла</h2>
-          <p data-text-slot="giftText">Соберем индивидуальный бокс из 3, 4 или 6 разных сортов мыла в крафтовой коробке с древесным наполнителем и открыткой. Идеальный подарок на день рождения, праздники или знак уваги близким.</p>
+          <p data-text-slot="giftText">
+            Не знаете, какой сорт выбрать на подарок? Соберите индивидуальный набор из 3, 5 или 7 брусков под вкусы получателя — мы красиво оформим его и надежно упакуем для отправки.
+          </p>
           <div class="gift-list">
-            <span>✓ Крафтовая коробка с лентой</span>
-            <span>✓ Любые сорта на ваш выбор</span>
-            <span>✓ Натуральная люфа по желанию</span>
-            <span>✓ Отправка прямо получателю</span>
+            <span><i data-lucide="check-circle-2" style="width:16px;height:16px;"></i> На дни рождения и праздники</span>
+            <span><i data-lucide="check-circle-2" style="width:16px;height:16px;"></i> Ароматные спа-наборы для дома</span>
+            <span><i data-lucide="check-circle-2" style="width:16px;height:16px;"></i> Индивидуальный подбор сортов</span>
+            <span><i data-lucide="check-circle-2" style="width:16px;height:16px;"></i> Отправка по всей Украине</span>
           </div>
-          <a href="#catalog" class="btn" style="background:#d9822b;color:#ffffff;" data-i18n="giftCta">Выбрать сорта для набора</a>
+          <a href="#catalog" class="btn btn-outline" style="color:var(--primary);border-color:#fff;" data-i18n="giftCta">Выбрать сорта для набора</a>
         </div>
         <div class="gift-box-visual">
           <i data-lucide="gift" style="width:54px;height:54px;color:#ffd089;margin:0 auto 12px;"></i>
-          <strong style="display:block;font-size:1.15rem;margin-bottom:6px;" data-text-slot="giftBoxTitle">Бокс «Знакомство с мастерской»</strong>
-          <span style="font-size:0.88rem;color:#dce8e1;" data-text-slot="giftBoxSub">4 популярных сорта по 110 г в подарочной упаковке</span>
+          <div style="font-size:1.15rem;font-weight:800;margin-bottom:6px;" data-text-slot="giftBoxTitle">Набор «Арома-забота»</div>
+          <div style="font-size:0.88rem;color:#e4efe8;" data-text-slot="giftBoxSub">Комбинируйте любые сорта из каталога в одном заказе</div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section-block bg-cream" id="reviews">
+  <!-- Reviews Section -->
+  <section class="section-block bg-white" id="reviews">
     <div class="container">
       <div class="section-center-head">
         <span class="eyebrow" data-i18n="reviewsEyebrow">Отзывы клиентов</span>
@@ -377,121 +319,129 @@
     </div>
   </section>
 
-  <section class="section-block bg-soft" id="faq">
+  <!-- FAQ Section -->
+  <section class="section-block bg-cream" id="faq">
     <div class="container">
       <div class="section-center-head">
-        <span class="eyebrow">FAQ</span>
+        <span class="eyebrow">Справка</span>
         <h2 data-text-slot="faqTitle">Частые вопросы покупателей</h2>
       </div>
       <div class="faq-list">
         <div class="faq-item open">
-          <button class="faq-q">
-            <span data-text-slot="faq1Q">Сколько хранится натуральное мыло ручной работы?</span>
-            <i data-lucide="chevron-down"></i>
+          <button class="faq-q" type="button">
+            <span data-text-slot="faq1Q">Как быстро отправляется заказ по Украине?</span>
+            <i data-lucide="chevron-down" style="width:18px;height:18px;"></i>
           </button>
-          <div class="faq-a" data-text-slot="faq1A">Срок годности большинства сортов составляет 12 месяцев (дегтярного — до 24 месяцев) при условии хранения в сухом проветриваемом месте при комнатной температуре.</div>
+          <div class="faq-a" data-text-slot="faq1A">Отправляем заказы Новой Почтой из Николаева в течение 1–2 рабочих дней. Срок доставки зависит от вашего города и обычно составляет 1–3 дня.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q">
-            <span data-text-slot="faq2Q">Как правильно хранить мыло в ванной, чтобы оно не раскисало?</span>
-            <i data-lucide="chevron-down"></i>
+          <button class="faq-q" type="button">
+            <span data-text-slot="faq2Q">Подходит ли мыло для чувствительной и сухой кожи?</span>
+            <i data-lucide="chevron-down" style="width:18px;height:18px;"></i>
           </button>
-          <div class="faq-a" data-text-slot="faq2A">Поскольку натуральное мыло богато природным глицерином, используйте мыльницу с отверстиями для стока воды или решеткой. Так одного бруска хватит на 1,5–2 месяца ежедневного использования.</div>
+          <div class="faq-a" data-text-slot="faq2A">Да, в каталоге есть мягкие сорта с оливковым маслом, маслом ши, глинами и отварами трав, а также гипоаллергенные варианты без эфирных масел.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q">
-            <span data-text-slot="faq3Q">Как быстро отправляются заказы Новой Почтой?</span>
-            <i data-lucide="chevron-down"></i>
+          <button class="faq-q" type="button">
+            <span data-text-slot="faq3Q">Как правильно хранить мыло ручной работы?</span>
+            <i data-lucide="chevron-down" style="width:18px;height:18px;"></i>
           </button>
-          <div class="faq-a" data-text-slot="faq3A">Все сорта с отметкой «В наличии» отправляем из Николаева в день заказа или на следующее утро. Доставка Новой Почтой по Украине занимает 1–2 дня.</div>
+          <div class="faq-a" data-text-slot="faq3A">Держите брусок в мыльнице со стоком воды, чтобы он не размокал между использованиями — так мыло прослужит дольше и сохранит форму.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q">
-            <span data-text-slot="faq4Q">Можно ли оплатить заказ при получении на почте?</span>
-            <i data-lucide="chevron-down"></i>
+          <button class="faq-q" type="button">
+            <span data-text-slot="faq4Q">Какая минимальная сумма заказа и как оплатить?</span>
+            <i data-lucide="chevron-down" style="width:18px;height:18px;"></i>
           </button>
-          <div class="faq-a" data-text-slot="faq4A">Да, доступна оплата при получении в отделении Новой Почты (наложенный платеж) или предоплата на карту по желанию покупателя.</div>
+          <div class="faq-a" data-text-slot="faq4A">Минимальная сумма заказа указана в корзине при оформлении. Оплата возможна удобным способом после согласования деталей с мастером.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="seo-section" id="about">
-    <div class="container seo-box" id="seo-dynamic-content">
-      <h2>Почему выбирают натуральное мыло ручной работы от Олега Карпова?</h2>
-      <p>Обычное магазинное мыло часто содержит агрессивные поверхностно-активные вещества, которые пересушивают кожу и вызывают ощущение стянутости. В нашей мастерской каждый брусок изготавливается вручную на основе омыленных растительных масел с добавлением нерафинированных уходовых масел, природных глин, меда, кофе и целебных трав.</p>
-      <p>Мы отправляем заказы из Николаева ежедневно службой Новая Почта в любой город и поселок Украины. По Николаеву возможен самовывоз или быстрая передача в день заказа. Оплата при получении (наложенный платеж) или на карту.</p>
+  <!-- SEO Section -->
+  <section class="seo-section">
+    <div class="container">
+      <div class="seo-box" id="seo-dynamic-content">
+        <h2>Натуральное мыло ручной работы от мастера Олега Карпова</h2>
+        <p>В мастерской изготавливается натуральное мыло из растительных масел, травяных отваров и природных добавок для ежедневного ухода за кожей и волосами.</p>
+      </div>
     </div>
   </section>
 
-  <section class="cities-section" id="cities">
+  <!-- Cities Delivery Section -->
+  <section class="cities-section">
     <div class="container">
       <h3 data-i18n="citiesH3">Доставка натурального мыла Новой Почтой по городам Украины:</h3>
       <div class="cities-links" id="footer-cities-list"></div>
     </div>
   </section>
 
+  <!-- Footer -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <h4 data-i18n="brandTitle">Мыло от Олега Карпова</h4>
-          <p>Мастерская натурального крафтового мыла ручной работы. Изготовлено в Николаеве с заботой о здоровье вашей кожи.</p>
-        </div>
-        <div>
-          <h4>Навигация</h4>
-          <ul>
-            <li><a href="#catalog" data-i18n="navCatalog">Каталог сортов</a></li>
-            <li><a href="#guide" data-i18n="navGuide">Подбор по типу</a></li>
-            <li><a href="#process" data-i18n="navProcess">Как варим мыло</a></li>
-            <li><a href="../index.html" data-set-lang="ua">Українська версія</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Контакты для заказов</h4>
-          <p><i data-lucide="phone" style="width:16px;height:16px;"></i> <a href="tel:+380970000000" data-site-phone><span>+38 (097) 000-00-00</span></a></p>
-          <p><i data-lucide="mail" style="width:16px;height:16px;"></i> olegkarpov078@gmail.com</p>
-          <p><i data-lucide="map-pin" style="width:16px;height:16px;"></i> г. Николаев, Украина</p>
+          <h4>Мыло от Олега Карпова</h4>
+          <p>Мастерская натурального мыла ручной работы. Отправка заказов Новой Почтой по всей Украине.</p>
           <div class="footer-messengers">
-            <a href="https://t.me/olegkarpov_soap" target="_blank" rel="noopener" class="messenger-btn tg" data-site-tg title="Telegram">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <a href="https://t.me/olegkarpov_soap" target="_blank" rel="noopener" class="messenger-btn tg" title="Telegram" data-site-tg>
+              <i data-lucide="send" style="width:17px;height:17px;"></i>
             </a>
-            <a href="viber://chat?number=%2B380970000000" class="messenger-btn vb" data-site-vb title="Viber">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 0C5.5 0 .9 4.2.9 9.7c0 3 1.4 5.7 3.7 7.5v3.6c0 .5.6.8 1 .5l3.2-2.2c.8.2 1.7.3 2.6.3 5.9 0 10.5-4.2 10.5-9.7S17.3 0 11.4 0zm5.3 13.8c-.3.8-1.5 1.5-2.1 1.6-.6.1-1.3.1-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.5-4.8-5.7-5-.2-.2-1.4-1.8-1.4-3.5 0-1.7.9-2.5 1.2-2.8.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.8 1.8.3.2.5.1.7-.1.2-.2.9-1 1.1-1.4.2-.3.5-.3.8-.2.3.1 2 .9 2.3 1.1.3.2.6.2.7.4.1.2.1.9-.2 1.7z"/></svg>
+            <a href="viber://chat?number=%2B380970000000" target="_blank" rel="noopener" class="messenger-btn vb" title="Viber" data-site-vb>
+              <i data-lucide="message-circle" style="width:17px;height:17px;"></i>
             </a>
           </div>
         </div>
+        <div>
+          <h4>Разделы каталога</h4>
+          <li><a href="#catalog">Все сорта мыла</a></li>
+          <li><a href="#skin-guide">Подбор по типу кожи</a></li>
+          <li><a href="#process">Как варим мыло</a></li>
+          <li><a href="#reviews">Отзывы покупателей</a></li>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <p><i data-lucide="phone" style="width:16px;height:16px;"></i> <a href="tel:+380970000000" data-site-phone><span>+38 (097) 000-00-00</span></a></p>
+          <p><i data-lucide="map-pin" style="width:16px;height:16px;"></i> Отправка из г. Николаев (Новая Почта)</p>
+        </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Мастерская натурального мыла Олега Карпова</span>
-        <span>Все права защищены</span>
+        <span>© 2026 Мастерская натурального мила Олега Карпова</span>
+        <a href="../admin.html">Вход для администратора</a>
       </div>
     </div>
   </footer>
 
+  <!-- City Modal -->
   <div class="overlay" id="city-modal-overlay">
     <div class="modal">
       <div class="modal-head">
         <strong data-i18n="cityModalTitle">Выберите или введите ваш город</strong>
-        <button class="close-modal" data-close-city-modal><i data-lucide="x"></i></button>
+        <button class="close-modal" type="button" data-close-city-modal aria-label="Закрыть">
+          <i data-lucide="x"></i>
+        </button>
       </div>
       <div class="custom-city-box">
-        <label style="font-size:0.85rem;font-weight:700;color:var(--text-dark);" data-i18n="cityModalCustomLabel">Нет вашего города в списке? Введите вручную (подставится в корзину):</label>
+        <label for="custom-city-input" style="font-size:0.84rem;font-weight:700;" data-i18n="cityModalCustomLabel">Нет вашего города в списке? Введите вручную (подставится в корзину):</label>
         <div class="custom-city-row">
-          <input type="text" id="custom-city-input" placeholder="Вознесенськ, Бровари, Ірпінь...">
-          <button type="button" class="btn btn-primary" id="custom-city-save" style="padding:10px 16px;" data-i18n="cityModalSaveBtn">Сохранить</button>
+          <input type="text" id="custom-city-input" placeholder="Например: Вознесенск">
+          <button type="button" class="btn btn-primary" id="custom-city-save" data-i18n="cityModalSaveBtn">Сохранить</button>
         </div>
       </div>
-      <input type="text" class="city-search-input" id="city-search-input" placeholder="Поиск города / Search city...">
+      <input type="text" class="city-search-input" id="city-search-input" placeholder="Поиск города...">
       <div class="city-modal-grid" id="city-modal-grid"></div>
     </div>
   </div>
 
+  <!-- Cart Drawer -->
   <div class="overlay" id="cart-backdrop" data-close-cart></div>
-  <aside class="cart-drawer" id="cart-drawer">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Корзина">
     <div class="cart-head">
       <strong data-i18n="cartTitle">Ваша корзина</strong>
-      <button class="close-modal" data-close-cart><i data-lucide="x"></i></button>
+      <button class="close-modal" type="button" data-close-cart aria-label="Закрыть корзину">
+        <i data-lucide="x"></i>
+      </button>
     </div>
     <div class="cart-subbar">
       <button type="button" data-cart-catalog>
@@ -510,19 +460,44 @@
         <span id="cart-total-sum">0 грн</span>
       </div>
       <form class="order-form" id="checkout-form">
-        <input type="text" name="name" placeholder="Имя и фамилия / Full Name" required>
+        <input type="text" name="name" placeholder="Имя и фамилия" required>
         <input type="tel" name="phone" placeholder="Телефон (+380...)" required>
         <input type="text" name="city" id="checkout-city-input" placeholder="Город и отделение Новой Почты" required>
-        <input type="text" name="comment" placeholder="Комментарий / Comment">
+        <input type="text" name="comment" placeholder="Комментарий к заказу">
         <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="checkoutBtn">Оформить заказ</button>
       </form>
     </div>
   </aside>
 
+  <!-- Fallback click handler for Cart & Scroll-to-top -->
+  <script>
+    document.addEventListener("click", function (e) {
+      var openBtn = e.target.closest("[data-open-cart]");
+      if (openBtn) {
+        e.preventDefault();
+        var d = document.getElementById("cart-drawer");
+        var b = document.getElementById("cart-backdrop");
+        if (d) d.classList.add("open");
+        if (b) b.classList.add("open");
+      }
+      var closeBtn = e.target.closest("[data-close-cart]");
+      if (closeBtn) {
+        var d2 = document.getElementById("cart-drawer");
+        var b2 = document.getElementById("cart-backdrop");
+        if (d2) d2.classList.remove("open");
+        if (b2) b2.classList.remove("open");
+      }
+      var topBtn = e.target.closest("#scroll-top-btn");
+      if (topBtn) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  </script>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="../js/config.js"></script>
-  <script src="../js/app.js"></script>
+  <script src="../js/config.js?v=1209"></script>
+  <script src="../js/app.js?v=1209"></script>
 </body>
 </html>
