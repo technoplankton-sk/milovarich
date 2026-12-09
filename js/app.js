@@ -312,9 +312,10 @@
 
     const heroVisualBox = document.getElementById("hero-visual-box");
     const heroSvg = document.getElementById("hero-default-svg");
+    let customImg = document.getElementById("hero-custom-img");
+
     if (heroVisualBox && settings.heroImage) {
       if (heroSvg) heroSvg.style.display = "none";
-      let customImg = document.getElementById("hero-custom-img");
       if (!customImg) {
         customImg = document.createElement("img");
         customImg.id = "hero-custom-img";
@@ -322,14 +323,22 @@
         customImg.style.cssText = "width:100%;height:230px;object-fit:cover;border-radius:12px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.22);";
         heroVisualBox.insertBefore(customImg, heroVisualBox.firstChild);
       }
+      customImg.style.display = "block";
       customImg.src = resolveAssetUrl(settings.heroImage);
+    } else {
+      if (customImg) customImg.style.display = "none";
+      if (heroSvg) heroSvg.style.display = "block";
     }
 
     if (settings.bgImage) {
       const bgUrl = resolveAssetUrl(settings.bgImage);
       document.body.style.backgroundImage = `url('${bgUrl}')`;
       document.body.classList.add("has-custom-bg");
+    } else {
+      document.body.style.backgroundImage = "";
+      document.body.classList.remove("has-custom-bg");
     }
+
     if (settings.phoneDisplay) {
       const rawPhone = settings.phoneRaw || settings.phoneDisplay.replace(/[^\d+]/g, "");
       document.querySelectorAll("[data-site-phone]").forEach(el => {
@@ -439,6 +448,9 @@
   }
 
   async function initFirebase() {
+    const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
+    if (localSettings) applySiteSettings(localSettings);
+
     const cfg = window.SOAP_CONFIG.firebase;
     if (!cfg || !cfg.apiKey || typeof firebase === "undefined") {
       loadLocalFallback();
@@ -468,7 +480,11 @@
   async function loadSiteSettingsFromDB() {
     if (!db) return;
     const doc = await db.collection("site_settings").doc("main").get();
-    if (doc.exists) applySiteSettings(doc.data());
+    if (doc.exists) {
+      const data = doc.data();
+      localStorage.setItem("soap_local_settings", JSON.stringify(data));
+      applySiteSettings(data);
+    }
   }
 
   async function loadTextBlocksFromDB() {
@@ -513,7 +529,6 @@
       localStorage.setItem(visitKey, "1");
     } catch (e) {}
   }
-
   function renderProducts() {
     const grid = document.getElementById("products-grid");
     const pagBar = document.getElementById("pagination-bar");
