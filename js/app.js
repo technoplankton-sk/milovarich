@@ -13,10 +13,17 @@
   let cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
   let db = null;
 
-  function resolveAssetUrl(src) {
+  function resolveAssetUrl(src, bustCache = false) {
     if (!src) return "";
-    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("../")) return src;
-    return PREFIX + src;
+    let resolved = src;
+    if (!src.startsWith("http") && !src.startsWith("data:") && !src.startsWith("../")) {
+      resolved = PREFIX + src;
+    }
+    if (bustCache && !resolved.startsWith("data:")) {
+      const sep = resolved.includes("?") ? "&" : "?";
+      resolved = `${resolved}${sep}cb=${Date.now()}`;
+    }
+    return resolved;
   }
 
   const I18N_MAP = {
@@ -324,15 +331,18 @@
         heroVisualBox.insertBefore(customImg, heroVisualBox.firstChild);
       }
       customImg.style.display = "block";
-      customImg.src = resolveAssetUrl(settings.heroImage);
+      customImg.src = resolveAssetUrl(settings.heroImage, true);
     } else {
       if (customImg) customImg.style.display = "none";
       if (heroSvg) heroSvg.style.display = "block";
     }
 
     if (settings.bgImage) {
-      const bgUrl = resolveAssetUrl(settings.bgImage);
+      const bgUrl = resolveAssetUrl(settings.bgImage, true);
       document.body.style.backgroundImage = `url('${bgUrl}')`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center top";
+      document.body.style.backgroundRepeat = "no-repeat";
       document.body.classList.add("has-custom-bg");
     } else {
       document.body.style.backgroundImage = "";
