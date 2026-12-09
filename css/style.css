@@ -19,7 +19,7 @@
   --shadow-sm: 0 3px 12px rgba(20, 24, 21, 0.06);
   --shadow: 0 12px 30px rgba(20, 24, 21, 0.11);
   --shadow-lg: 0 20px 46px rgba(20, 24, 21, 0.18);
-  --topbar-h: 42px;
+  --topbar-h: 40px;
 }
 
 * {
@@ -31,6 +31,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
 }
 
 body {
@@ -43,6 +44,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   position: relative;
+  overflow-x: clip;
 }
 
 @media (min-width: 769px) {
@@ -97,10 +99,10 @@ svg.icon {
 .topbar {
   background: var(--primary);
   color: #f4f7f5;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   position: sticky;
   top: 0;
-  z-index: 95;
+  z-index: 105;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -109,7 +111,9 @@ svg.icon {
   align-items: center;
   justify-content: space-between;
   min-height: var(--topbar-h);
-  gap: 10px;
+  height: var(--topbar-h);
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .city-trigger {
@@ -118,13 +122,14 @@ svg.icon {
   border-radius: 8px;
   color: #ffffff;
   font-weight: 500;
+  font-size: 0.82rem;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
   padding: 4px 10px;
   transition: background 0.2s;
-  max-width: 65vw;
+  max-width: 66vw;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -136,8 +141,8 @@ svg.icon {
 
 .city-trigger svg {
   color: #ffd089;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
@@ -151,18 +156,18 @@ svg.icon {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .lang-switch {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   background: rgba(0, 0, 0, 0.22);
-  padding: 3px;
+  padding: 2px;
   border-radius: 8px;
 }
 
@@ -171,12 +176,14 @@ svg.icon {
   background: none;
   border: none;
   color: #d6e2db;
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: 6px;
   cursor: pointer;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
+  line-height: 1.2;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .lang-switch a.active,
@@ -187,42 +194,44 @@ svg.icon {
 
 /* Header */
 .header {
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.99);
   border-bottom: 1.5px solid var(--border);
   position: sticky;
   top: var(--topbar-h);
-  z-index: 90;
-  box-shadow: 0 3px 14px rgba(20, 24, 21, 0.06);
+  z-index: 100;
+  box-shadow: 0 3px 14px rgba(20, 24, 21, 0.07);
+  width: 100%;
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 76px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  gap: 12px;
+  min-height: 68px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  gap: 10px;
+  flex-wrap: nowrap;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
+  flex-shrink: 1;
 }
 
 .logo-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   background: linear-gradient(135deg, var(--primary-light), var(--primary));
   color: var(--bg-white);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 5px 14px rgba(27, 77, 50, 0.3);
+  box-shadow: 0 5px 14px rgba(27, 77, 50, 0.28);
   flex-shrink: 0;
 }
 
@@ -234,43 +243,52 @@ svg.icon {
 
 .logo-text .logo-eyebrow {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--primary);
   line-height: 1.15;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .logo-text strong {
   display: block;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   font-weight: 800;
   line-height: 1.15;
   color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .logo-text span.logo-sub {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
   line-height: 1.15;
   color: var(--text-muted);
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .back-catalog-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 18px;
+  padding: 10px 16px;
   border-radius: 11px;
   background: var(--bg-page);
   border: 1.5px solid var(--primary);
   color: var(--primary);
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   white-space: nowrap;
   transition: all 0.2s ease;
 }
@@ -283,14 +301,16 @@ svg.icon {
 .nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+  flex-shrink: 0;
 }
 
 .nav a {
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-dark);
   transition: color 0.2s;
+  white-space: nowrap;
 }
 
 .nav a:hover {
@@ -304,14 +324,15 @@ svg.icon {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .contacts-group {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .header-phone {
@@ -319,7 +340,7 @@ svg.icon {
   align-items: center;
   gap: 6px;
   font-weight: 700;
-  font-size: 0.93rem;
+  font-size: 0.9rem;
   color: var(--text-dark);
   white-space: nowrap;
   padding: 6px 10px;
@@ -333,9 +354,9 @@ svg.icon {
 }
 
 .messenger-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -363,18 +384,19 @@ svg.icon {
   position: relative;
   background: var(--accent);
   border: none;
-  border-radius: 11px;
-  padding: 9px 14px;
+  border-radius: 10px;
+  padding: 8px 12px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   color: #ffffff;
   box-shadow: 0 4px 14px rgba(217, 130, 43, 0.32);
   transition: all 0.2s;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cart-btn:hover {
@@ -385,10 +407,10 @@ svg.icon {
 .cart-badge {
   background: #ffffff;
   color: var(--text-dark);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  min-width: 21px;
-  height: 21px;
+  min-width: 20px;
+  height: 20px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -400,9 +422,9 @@ svg.icon {
   display: none;
   background: var(--bg-page);
   border: 1.5px solid var(--border);
-  border-radius: 10px;
-  width: 38px;
-  height: 38px;
+  border-radius: 9px;
+  width: 34px;
+  height: 34px;
   cursor: pointer;
   align-items: center;
   justify-content: center;
@@ -581,7 +603,7 @@ svg.icon {
 /* Catalog Section */
 .catalog-section {
   padding: 44px 0;
-  scroll-margin-top: 120px;
+  scroll-margin-top: 112px;
 }
 
 .section-head {
@@ -878,7 +900,7 @@ svg.icon {
 .section-block {
   padding: 54px 0;
   border-top: 1.5px solid var(--border);
-  scroll-margin-top: 116px;
+  scroll-margin-top: 108px;
 }
 
 .section-block.bg-white {
@@ -1544,13 +1566,19 @@ svg.icon {
   transform: translateY(-2px);
 }
 
-/* Mobile Responsive */
-@media (max-width: 1080px) {
+/* Tablet & Mobile Responsive */
+@media (max-width: 1120px) {
+  .nav {
+    gap: 12px;
+  }
+  .nav a {
+    font-size: 0.85rem;
+  }
   .header-phone span {
     display: none;
   }
   .header-phone {
-    padding: 8px;
+    padding: 7px;
   }
 }
 
@@ -1571,12 +1599,23 @@ svg.icon {
 
 @media (max-width: 768px) {
   .container {
-    padding: 0 12px;
+    padding: 0 10px;
   }
   .city-trigger {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     padding: 4px 8px;
-    max-width: 62vw;
+    max-width: 58vw;
+  }
+  .lang-switch a,
+  .lang-switch button {
+    padding: 3px 6px;
+    font-size: 0.72rem;
+  }
+  .header-inner {
+    min-height: 58px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    gap: 6px;
   }
   .nav {
     display: none;
@@ -1587,13 +1626,17 @@ svg.icon {
     background: var(--bg-white);
     flex-direction: column;
     align-items: flex-start;
-    padding: 16px;
-    gap: 14px;
+    padding: 14px 16px;
+    gap: 12px;
     border-bottom: 1.5px solid var(--border);
     box-shadow: var(--shadow);
+    z-index: 102;
   }
   .nav.open {
     display: flex;
+  }
+  .nav a {
+    white-space: normal;
   }
   .nav-mobile-phone {
     display: inline-flex !important;
@@ -1606,43 +1649,66 @@ svg.icon {
     width: 100%;
   }
   .burger-btn {
-    display: flex;
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
   }
   .header-phone {
     display: none;
   }
+  .contacts-group {
+    gap: 4px;
+  }
+  .header-actions {
+    gap: 5px;
+  }
+  .logo {
+    gap: 7px;
+  }
   .logo-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
   .logo-text .logo-eyebrow {
-    font-size: 0.62rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.01em;
   }
   .logo-text strong {
-    font-size: 0.9rem;
+    font-size: 0.82rem;
   }
   .logo-text span.logo-sub {
     display: none;
   }
   .messenger-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  .messenger-btn svg {
+    width: 15px;
+    height: 15px;
   }
   .cart-btn {
-    padding: 7px 10px;
-    font-size: 0.82rem;
-    gap: 5px;
+    padding: 6px 8px;
+    font-size: 0.76rem;
+    gap: 4px;
+    border-radius: 8px;
+  }
+  .cart-btn svg {
+    width: 15px;
+    height: 15px;
   }
   .cart-badge {
-    min-width: 19px;
-    height: 19px;
-    font-size: 0.7rem;
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.68rem;
+    padding: 0 4px;
   }
   .back-catalog-btn {
-    padding: 9px 13px;
-    font-size: 0.84rem;
+    padding: 8px 10px;
+    font-size: 0.78rem;
   }
   .hero-grid {
     grid-template-columns: 1fr;
