@@ -95,7 +95,7 @@
         kids: "Детское"
       },
       ui: {
-        brandEyebrow: "Интернет-магазин Миловарич",
+        brandEyebrow: "Интернет-магазин Мыловарыч",
         brandTitle: "Мыло от Олега Карпова",
         brandSub: "Мастерская натурального мыла",
         navCatalog: "Каталог мыла",
@@ -147,7 +147,7 @@
         kids: "Kids & Baby"
       },
       ui: {
-        brandEyebrow: "Milovarich Online Store",
+        brandEyebrow: "Mylovarych Online Store",
         brandTitle: "Soap by Oleg Karpov",
         brandSub: "Natural Craft Soap Workshop",
         navCatalog: "Soap Catalog",
