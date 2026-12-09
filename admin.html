@@ -557,8 +557,12 @@
             <div id="bg-preview-box" style="margin-top:10px;"></div>
           </div>
 
-          <h4 style="margin:14px 0 10px;">Контакты и мессенджеры на сайте</h4>
-          <div class="grid-2">
+          <h4 style="margin:14px 0 10px;">Заказ и контакты на сайте</h4>
+          <div class="grid-3">
+            <div class="field">
+              <label>Минимальная сумма заказа (грн)</label>
+              <input type="number" id="set-min-order" min="0" step="10" value="300" placeholder="300">
+            </div>
             <div class="field">
               <label>Основной телефон на сайте</label>
               <input type="text" id="set-phone-disp" maxlength="25" placeholder="+38 (097) 123-45-67">
@@ -1727,6 +1731,8 @@
         }
         renderHeroPreview();
         renderBgPreview();
+        const minOrderVal = Number(s.minOrderAmount);
+        document.getElementById("set-min-order").value = Number.isFinite(minOrderVal) && minOrderVal >= 0 ? minOrderVal : 300;
         document.getElementById("set-phone-disp").value = s.phoneDisplay || window.SOAP_CONFIG.phoneDisplay;
         document.getElementById("set-vb-phone").value = s.viberPhone || window.SOAP_CONFIG.phoneRaw;
         document.getElementById("set-tg-contact").value = s.telegramContact || window.SOAP_CONFIG.telegramUrl;
@@ -1757,12 +1763,15 @@
           renderHeroPreview();
           renderBgPreview();
 
+          const rawMinOrder = Number(document.getElementById("set-min-order").value);
+          const minOrderAmount = Number.isFinite(rawMinOrder) && rawMinOrder >= 0 ? rawMinOrder : 300;
           const phoneDisp = document.getElementById("set-phone-disp").value.trim();
           const phoneRaw = formatPhoneRaw(phoneDisp);
           const vbPhone = document.getElementById("set-vb-phone").value.trim();
           const tgContact = document.getElementById("set-tg-contact").value.trim();
 
           const settingsObj = {
+            minOrderAmount,
             heroImage: savedHero,
             bgImage: savedBg,
             phoneDisplay: phoneDisp,
@@ -1781,8 +1790,7 @@
           if (db) {
             await db.collection("site_settings").doc("main").set(settingsObj, { merge: true });
           }
-          await syncSitemapToGitHub();
-          alert("Настройки, фото баннера и фон сайта сохранены!");
+          alert("Настройки, минимальная сумма заказа, фото баннера и фон сайта сохранены!");
         } finally {
           btn.disabled = false;
           btn.textContent = origLabel;
