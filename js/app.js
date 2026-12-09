@@ -52,6 +52,8 @@
         navReviews: "Відгуки",
         navFaq: "Питання",
         cartBtn: "Кошик",
+        cartToCatalog: "Перейти до каталогу",
+        cartClear: "Очистити кошик",
         heroH1: "Натуральне мило ручної роботи",
         heroBtnCatalog: "Перейти до каталогу",
         heroBtnCity: "Обрати своє місто",
@@ -102,6 +104,8 @@
         navReviews: "Отзывы",
         navFaq: "Вопросы",
         cartBtn: "Корзина",
+        cartToCatalog: "Перейти в каталог",
+        cartClear: "Очистить корзину",
         heroH1: "Натуральное мыло ручной работы",
         heroBtnCatalog: "Перейти в каталог",
         heroBtnCity: "Выбрать свой город",
@@ -152,6 +156,8 @@
         navReviews: "Reviews",
         navFaq: "FAQ",
         cartBtn: "Cart",
+        cartToCatalog: "Go to Catalog",
+        cartClear: "Clear Cart",
         heroH1: "Handmade Natural Craft Soap",
         heroBtnCatalog: "Explore Catalog",
         heroBtnCity: "Select Your City",
@@ -721,9 +727,25 @@
   }
 
   function addToCart(id) {
-    const item = products.find(p => p.id === id);
-    if (!item) return;
-    const existing = cart.find(c => c.id === id);
+    let item = products.find(p => p.id === id || p.slug === id);
+    if (!item && window.SOAP_CONFIG && Array.isArray(window.SOAP_CONFIG.demoProducts)) {
+      item = window.SOAP_CONFIG.demoProducts.find(p => p.id === id || p.slug === id);
+    }
+    if (!item) {
+      const slugFallback = id || PAGE_ID.replace(/^product-/, "");
+      const h1Text = document.querySelector("h1")?.textContent?.trim() || slugFallback;
+      const priceMatch = document.body.innerText.match(/(\d+)\s*грн/);
+      item = {
+        id: slugFallback,
+        nameUA: h1Text,
+        nameRU: h1Text,
+        nameEN: h1Text,
+        price: priceMatch ? Number(priceMatch[1]) : 100,
+        images: [document.querySelector("main img")?.getAttribute("src") || ""]
+      };
+    }
+
+    const existing = cart.find(c => c.id === item.id);
     if (existing) {
       existing.qty += 1;
     } else {
@@ -732,13 +754,29 @@
         nameUA: item.nameUA,
         nameRU: item.nameRU,
         nameEN: item.nameEN || item.nameUA,
-        price: item.price,
+        price: Number(item.price) || 100,
         image: resolveAssetUrl((item.images && item.images[0]) || ""),
         qty: 1
       });
     }
     saveCart();
     openCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    saveCart();
+  }
+
+  function goToCatalogFromCart() {
+    closeCart();
+    const homeUrl = `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}index.html#catalog`;
+    const catEl = document.getElementById("catalog");
+    if (catEl) {
+      catEl.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.location.href = homeUrl;
+    }
   }
 
   function updateCartUI() {
@@ -782,6 +820,7 @@
     applySelectedCity();
     document.getElementById("cart-drawer")?.classList.add("open");
     document.getElementById("cart-backdrop")?.classList.add("open");
+    refreshIcons();
   }
 
   function closeCart() {
@@ -792,10 +831,29 @@
   function initCartEvents() {
     document.addEventListener("click", (e) => {
       const addBtn = e.target.closest("[data-add-id]");
-      if (addBtn) addToCart(addBtn.dataset.addId);
+      if (addBtn) {
+        e.preventDefault();
+        addToCart(addBtn.dataset.addId);
+        return;
+      }
 
-      if (e.target.closest("[data-open-cart]")) openCart();
-      if (e.target.closest("[data-close-cart]")) closeCart();
+      if (e.target.closest("[data-open-cart]")) {
+        e.preventDefault();
+        openCart();
+        return;
+      }
+      if (e.target.closest("[data-close-cart]")) {
+        closeCart();
+        return;
+      }
+      if (e.target.closest("[data-clear-cart]")) {
+        clearCart();
+        return;
+      }
+      if (e.target.closest("[data-cart-catalog]")) {
+        goToCatalogFromCart();
+        return;
+      }
 
       const dec = e.target.closest("[data-cart-dec]");
       if (dec) {
@@ -888,7 +946,36 @@
     const nav = document.getElementById("main-nav");
     if (btn && nav) {
       btn.addEventListener("click", () => nav.classList.toggle("open"));
+      nav.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => nav.classList.remove("open"));
+      });
     }
+  }
+
+  function initScrollTopButton() {
+    let btn = document.getElementById("scroll-top-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "scroll-top-btn";
+      btn.className = "scroll-top-btn";
+      btn.type = "button";
+      btn.title = "Вгору / Наверх";
+      btn.setAttribute("aria-label", "Scroll to top");
+      btn.innerHTML = `<i data-lucide="arrow-up" style="width:20px;height:20px;"></i>`;
+      document.body.appendChild(btn);
+      refreshIcons();
+    }
+
+    const toggleVisibility = () => {
+      if (window.scrollY > 360) btn.classList.add("visible");
+      else btn.classList.remove("visible");
+    };
+
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
+    btn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    toggleVisibility();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -900,6 +987,8 @@
     initCities();
     initCartEvents();
     initMobileMenu();
+    initScrollTopButton();
+    updateCartUI();
     initFirebase();
   });
 })();
