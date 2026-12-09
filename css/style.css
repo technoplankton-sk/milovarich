@@ -195,8 +195,7 @@ svg.icon {
 .header {
   background: #ffffff;
   border-bottom: 1.5px solid var(--border);
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 105;
   box-shadow: 0 4px 16px rgba(20, 24, 21, 0.08);
   width: 100%;
@@ -605,7 +604,7 @@ svg.icon {
 /* Catalog Section */
 .catalog-section {
   padding: 44px 0;
-  scroll-margin-top: 84px;
+  scroll-margin-top: 24px;
 }
 
 .section-head {
@@ -902,7 +901,7 @@ svg.icon {
 .section-block {
   padding: 54px 0;
   border-top: 1.5px solid var(--border);
-  scroll-margin-top: 84px;
+  scroll-margin-top: 24px;
 }
 
 .section-block.bg-white {
