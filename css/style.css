@@ -95,7 +95,7 @@ svg.icon {
   padding: 0 18px;
 }
 
-/* Top Bar — всегда закреплена в самом верху */
+/* Top Bar */
 .topbar {
   background: var(--primary);
   color: #f4f7f5;
@@ -194,7 +194,7 @@ svg.icon {
   background: #ffffff;
 }
 
-/* Header — всегда закреплена сразу под topbar */
+/* Header */
 .header {
   background: #ffffff;
   border-bottom: 1.5px solid var(--border);
@@ -789,6 +789,7 @@ svg.icon {
 .product-title a:hover {
   color: var(--primary);
 }
+
 .product-desc {
   font-size: 0.86rem;
   line-height: 1.45;
@@ -1605,10 +1606,10 @@ svg.icon {
 @media (max-width: 768px) {
   :root {
     --topbar-h: 38px;
-    --header-h: 64px;
+    --header-h: 66px;
   }
   .container {
-    padding: 0 10px;
+    padding: 0 8px;
   }
   .city-trigger {
     font-size: 0.78rem;
@@ -1689,8 +1690,8 @@ svg.icon {
     display: none;
   }
   .messenger-btn {
-    width: 31px;
-    height: 31px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
   }
   .messenger-btn svg {
