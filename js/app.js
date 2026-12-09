@@ -13,6 +13,7 @@
   let currentPage = 1;
   let cart = [];
   let db = null;
+  let isSubmittingOrder = false;
 
   try {
     cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
@@ -49,6 +50,7 @@
       emptyCart: "Кошик поки порожній. Оберіть натуральне мило з каталогу!",
       minOrderNotice: "Мінімальна сума замовлення: {min} грн. Додайте ще товарів на {diff} грн.",
       minOrderAlert: "Мінімальна сума замовлення становить {min} грн. Додайте ще товарів на {diff} грн.",
+      sendingOrder: "Надсилаємо...",
       orderSent: "Дякуємо! Замовлення прийнято. Олег зв'яжеться з вами найближчим часом.",
       purposes: {
         all: "Всі сорти",
@@ -103,6 +105,7 @@
       emptyCart: "Корзина пока пуста. Выберите натуральное мыло из каталога!",
       minOrderNotice: "Минимальная сумма заказа: {min} грн. Добавьте ещё товаров на {diff} грн.",
       minOrderAlert: "Минимальная сумма заказа составляет {min} грн. Добавьте ещё товаров на {diff} грн.",
+      sendingOrder: "Отправляем...",
       orderSent: "Спасибо! Заказ принят. Олег свяжется с вами в ближайшее время.",
       purposes: {
         all: "Все сорта",
@@ -157,6 +160,7 @@
       emptyCart: "Your cart is empty. Choose natural handmade soap from our catalog!",
       minOrderNotice: "Minimum order amount: {min} UAH. Add {diff} UAH more.",
       minOrderAlert: "Minimum order amount is {min} UAH. Add {diff} UAH more to place an order.",
+      sendingOrder: "Sending...",
       orderSent: "Thank you! Your order has been received. Oleg will contact you shortly.",
       purposes: {
         all: "All Soaps",
@@ -567,6 +571,7 @@
       localStorage.setItem(visitKey, "1");
     } catch (e) {}
   }
+
   function renderProducts() {
     const grid = document.getElementById("products-grid");
     const pagBar = document.getElementById("pagination-bar");
@@ -836,13 +841,13 @@
 
   function updateMinOrderUI(total) {
     const cartFoot = document.querySelector(".cart-foot");
-    if (!cartFoot) return;
+    if (!cartFoot || isSubmittingOrder) return;
 
     let noticeEl = document.getElementById("min-order-notice");
     if (!noticeEl) {
       noticeEl = document.createElement("div");
       noticeEl.id = "min-order-notice";
-      noticeEl.style.cssText = "padding:9px 12px;border-radius:9px;font-size:0.84rem;font-weight:700;margin-bottom:10px;border:1px solid #e6c675;background:#fff8e6;color:#6e4706;display:none;";
+      noticeEl.style.cssText = "padding:8px 10px;border-radius:8px;font-size:0.8rem;font-weight:700;margin-bottom:8px;border:1px solid #e6c675;background:#fff8e6;color:#6e4706;display:none;";
       const formEl = document.getElementById("checkout-form");
       if (formEl) cartFoot.insertBefore(noticeEl, formEl);
     }
@@ -886,7 +891,7 @@
     if (!itemsBox) return;
 
     if (!cart.length) {
-      itemsBox.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:30px;">${tr.emptyCart}</p>`;
+      itemsBox.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:24px;">${tr.emptyCart}</p>`;
       return;
     }
 
@@ -897,12 +902,12 @@
           <img src="${resolveAssetUrl(item.image)}" alt="">
           <div class="cart-item-info">
             <div class="cart-item-title">${title}</div>
-            <div style="font-size:0.9rem;color:var(--primary);font-weight:700;">${item.price * item.qty} ${tr.currency}</div>
+            <div style="font-size:0.88rem;color:var(--primary);font-weight:700;">${item.price * item.qty} ${tr.currency}</div>
             <div class="cart-qty">
-              <button data-cart-dec="${idx}">−</button>
+              <button type="button" data-cart-dec="${idx}">−</button>
               <span>${item.qty}</span>
-              <button data-cart-inc="${idx}">+</button>
-              <button data-cart-del="${idx}" style="margin-left:8px;color:var(--danger);">✕</button>
+              <button type="button" data-cart-inc="${idx}">+</button>
+              <button type="button" data-cart-del="${idx}" style="margin-left:8px;color:var(--danger);">✕</button>
             </div>
           </div>
         </div>
@@ -929,7 +934,6 @@
     if (backdrop) backdrop.classList.remove("open");
   }
 
-  // Надёжный обработчик открытия/закрытия корзины, не зависящий от других модулей
   document.addEventListener("click", (e) => {
     const openBtn = e.target.closest("[data-open-cart]");
     if (openBtn) {
@@ -942,6 +946,13 @@
       closeCart();
     }
   });
+
+  function withTimeout(promise, ms = 4500) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+    ]);
+  }
 
   function initCartEvents() {
     document.addEventListener("click", (e) => {
@@ -984,9 +995,20 @@
 
     const form = document.getElementById("checkout-form");
     if (form) {
+      form.addEventListener("focusin", (e) => {
+        const input = e.target.closest("input");
+        if (input && window.innerWidth <= 768) {
+          setTimeout(() => {
+            try {
+              input.scrollIntoView({ behavior: "smooth", block: "center" });
+            } catch (err) {}
+          }, 220);
+        }
+      });
+
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!cart.length) return;
+        if (isSubmittingOrder || !cart.length) return;
 
         const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
         if (minOrderAmount > 0 && totalSum < minOrderAmount) {
@@ -1000,13 +1022,23 @@
           return;
         }
 
+        isSubmittingOrder = true;
+        const submitBtn = form.querySelector("button[type='submit']");
+        const tr = T();
+        const prevBtnText = submitBtn ? submitBtn.textContent : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.style.opacity = "0.65";
+          submitBtn.textContent = tr.sendingOrder;
+        }
+
         const formData = new FormData(form);
         const order = {
-          customerName: formData.get("name"),
-          phone: formData.get("phone"),
-          city: formData.get("city"),
-          comment: formData.get("comment") || "",
-          items: cart,
+          customerName: String(formData.get("name") || "").trim(),
+          phone: String(formData.get("phone") || "").trim(),
+          city: String(formData.get("city") || "").trim(),
+          comment: String(formData.get("comment") || "").trim(),
+          items: cart.slice(),
           total: totalSum,
           page: PAGE_ID,
           lang: currentLang,
@@ -1014,46 +1046,59 @@
           createdAt: new Date().toISOString()
         };
 
-        if (db) {
-          try {
-            await db.collection("orders").add(order);
-          } catch (err) {
-            console.error("Order DB save error:", err);
-          }
-        } else {
+        try {
           const localOrders = JSON.parse(localStorage.getItem("soap_local_orders") || "[]");
           localOrders.unshift(order);
-          localStorage.setItem("soap_local_orders", JSON.stringify(localOrders));
+          localStorage.setItem("soap_local_orders", JSON.stringify(localOrders.slice(0, 100)));
+        } catch (err) {}
+
+        const tasks = [];
+
+        if (db) {
+          tasks.push(withTimeout(db.collection("orders").add(order), 4500));
         }
 
         const ejs = window.SOAP_CONFIG && window.SOAP_CONFIG.emailjs;
         const recipients = (window.SOAP_CONFIG && window.SOAP_CONFIG.orderEmails) || ["olegkarpov078@gmail.com", "Novikov666kherson@gmail.com"];
-        if (ejs && ejs.publicKey && typeof emailjs !== "undefined") {
+        if (ejs && ejs.publicKey && ejs.serviceId && ejs.templateId && typeof emailjs !== "undefined") {
           const itemsText = order.items
             .map(i => `${i.nameUA} x ${i.qty} шт. = ${i.price * i.qty} грн`)
             .join("\n");
 
           for (const emailAddr of recipients) {
-            try {
-              await emailjs.send(ejs.serviceId, ejs.templateId, {
-                to_email: emailAddr,
-                customer_name: order.customerName,
-                customer_phone: order.phone,
-                customer_city: order.city,
-                order_items: itemsText,
-                order_total: order.total + " грн",
-                comment: order.comment
-              }, ejs.publicKey);
-            } catch (err) {
-              console.error("EmailJS error for " + emailAddr + ":", err);
-            }
+            tasks.push(
+              withTimeout(
+                emailjs.send(ejs.serviceId, ejs.templateId, {
+                  to_email: emailAddr,
+                  customer_name: order.customerName,
+                  customer_phone: order.phone,
+                  customer_city: order.city,
+                  order_items: itemsText,
+                  order_total: order.total + " грн",
+                  comment: order.comment
+                }, ejs.publicKey),
+                4500
+              )
+            );
           }
+        }
+
+        if (tasks.length) {
+          await Promise.allSettled(tasks);
         }
 
         cart = [];
         saveCart();
         form.reset();
         closeCart();
+        isSubmittingOrder = false;
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = "";
+          submitBtn.textContent = prevBtnText || T().ui.checkoutBtn;
+        }
+
         alert(T().orderSent);
       });
     }
