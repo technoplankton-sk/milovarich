@@ -126,7 +126,7 @@ svg.icon {
   cursor: pointer;
   padding: 4px 10px;
   transition: background 0.2s;
-  max-width: 66vw;
+  max-width: 68vw;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -197,7 +197,7 @@ svg.icon {
   top: var(--topbar-h);
   left: 0;
   right: 0;
-  height: var(--header-h);
+  min-height: var(--header-h);
   z-index: 999;
   box-shadow: 0 4px 16px rgba(20, 24, 21, 0.08);
   width: 100%;
@@ -208,7 +208,9 @@ svg.icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 100%;
+  min-height: var(--header-h);
+  padding-top: 6px;
+  padding-bottom: 6px;
   gap: 12px;
   flex-wrap: nowrap;
   position: relative;
@@ -251,8 +253,6 @@ svg.icon {
   line-height: 1.2;
   margin-bottom: 2px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .logo-text strong {
@@ -262,8 +262,6 @@ svg.icon {
   line-height: 1.2;
   color: var(--text-dark);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .logo-text span.logo-sub {
@@ -274,8 +272,6 @@ svg.icon {
   color: var(--text-muted);
   margin-top: 2px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .back-catalog-btn {
@@ -324,7 +320,7 @@ svg.icon {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -603,7 +599,7 @@ svg.icon {
 /* Catalog Section */
 .catalog-section {
   padding: 44px 0;
-  scroll-margin-top: calc(var(--topbar-h) + var(--header-h) + 12px);
+  scroll-margin-top: calc(var(--topbar-h) + var(--header-h) + 16px);
 }
 
 .section-head {
@@ -901,7 +897,7 @@ svg.icon {
 .section-block {
   padding: 54px 0;
   border-top: 1.5px solid var(--border);
-  scroll-margin-top: calc(var(--topbar-h) + var(--header-h) + 12px);
+  scroll-margin-top: calc(var(--topbar-h) + var(--header-h) + 16px);
 }
 
 .section-block.bg-white {
@@ -1600,24 +1596,108 @@ svg.icon {
 
 @media (max-width: 768px) {
   :root {
-    --topbar-h: 38px;
-    --header-h: 68px;
+    --topbar-h: 40px;
+    --header-h: 108px;
   }
   .container {
-    padding: 0 8px;
+    padding: 0 12px;
   }
   .city-trigger {
-    font-size: 0.78rem;
-    padding: 4px 8px;
-    max-width: 60vw;
+    font-size: 0.8rem;
+    padding: 4px 9px;
+    max-width: 62vw;
   }
   .lang-switch a,
   .lang-switch button {
     padding: 3px 7px;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
+  }
+  .header {
+    height: auto;
+    min-height: var(--header-h);
   }
   .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-h);
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+  .logo {
+    gap: 8px;
+    flex: 1 1 auto;
+    max-width: calc(100% - 118px);
+  }
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .logo-text .logo-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.01em;
+  }
+  .logo-text strong {
+    font-size: 0.94rem;
+  }
+  .logo-text span.logo-sub {
+    display: block;
+    font-size: 0.7rem;
+  }
+  .header-actions {
     gap: 6px;
+    flex-shrink: 0;
+  }
+  .contacts-group {
+    order: 10;
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid var(--bg-soft);
+    gap: 8px;
+  }
+  .header-phone {
+    display: inline-flex;
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.84rem;
+    padding: 6px 10px;
+  }
+  .header-phone span {
+    display: inline;
+  }
+  .messenger-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .messenger-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .cart-btn {
+    padding: 8px 11px;
+    font-size: 0.84rem;
+    gap: 5px;
+    border-radius: 9px;
+  }
+  .cart-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .cart-badge {
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.72rem;
+    padding: 0 5px;
+  }
+  .burger-btn {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
   }
   .nav {
     display: none;
@@ -1641,73 +1721,7 @@ svg.icon {
     white-space: normal;
   }
   .nav-mobile-phone {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 8px;
-    color: var(--primary) !important;
-    font-weight: 800 !important;
-    padding-top: 6px;
-    border-top: 1px solid var(--bg-soft);
-    width: 100%;
-  }
-  .burger-btn {
-    display: inline-flex;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-  }
-  .header-phone {
-    display: none;
-  }
-  .contacts-group {
-    gap: 5px;
-  }
-  .header-actions {
-    gap: 6px;
-  }
-  .logo {
-    gap: 7px;
-    flex: 1 1 auto;
-  }
-  .logo-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-  }
-  .logo-text .logo-eyebrow {
-    font-size: 0.58rem;
-    letter-spacing: 0.01em;
-  }
-  .logo-text strong {
-    font-size: 0.88rem;
-  }
-  .logo-text span.logo-sub {
-    display: none;
-  }
-  .messenger-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-  }
-  .messenger-btn svg {
-    width: 16px;
-    height: 16px;
-  }
-  .cart-btn {
-    padding: 7px 10px;
-    font-size: 0.8rem;
-    gap: 5px;
-    border-radius: 9px;
-  }
-  .cart-btn svg {
-    width: 16px;
-    height: 16px;
-  }
-  .cart-badge {
-    min-width: 19px;
-    height: 19px;
-    font-size: 0.7rem;
-    padding: 0 4px;
+    display: none !important;
   }
   .back-catalog-btn {
     padding: 8px 11px;
