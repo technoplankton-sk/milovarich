@@ -19,7 +19,6 @@
   --shadow-sm: 0 3px 12px rgba(20, 24, 21, 0.06);
   --shadow: 0 12px 30px rgba(20, 24, 21, 0.11);
   --shadow-lg: 0 20px 46px rgba(20, 24, 21, 0.18);
-  --topbar-h: 40px;
 }
 
 * {
@@ -100,9 +99,8 @@ svg.icon {
   background: var(--primary);
   color: #f4f7f5;
   font-size: 0.84rem;
-  position: sticky;
-  top: 0;
-  z-index: 105;
+  position: relative;
+  z-index: 95;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -110,15 +108,16 @@ svg.icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--topbar-h);
-  height: var(--topbar-h);
+  min-height: 40px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   gap: 8px;
   flex-wrap: nowrap;
 }
 
 .city-trigger {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 8px;
   color: #ffffff;
   font-weight: 500;
@@ -136,7 +135,7 @@ svg.icon {
 }
 
 .city-trigger:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .city-trigger svg {
@@ -166,7 +165,7 @@ svg.icon {
   gap: 2px;
   font-weight: 700;
   font-size: 0.76rem;
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(0, 0, 0, 0.25);
   padding: 2px;
   border-radius: 8px;
 }
@@ -194,30 +193,33 @@ svg.icon {
 
 /* Header */
 .header {
-  background: rgba(255, 255, 255, 0.99);
+  background: #ffffff;
   border-bottom: 1.5px solid var(--border);
   position: sticky;
-  top: var(--topbar-h);
-  z-index: 100;
-  box-shadow: 0 3px 14px rgba(20, 24, 21, 0.07);
+  top: 0;
+  z-index: 105;
+  box-shadow: 0 4px 16px rgba(20, 24, 21, 0.08);
   width: 100%;
+  display: block;
+  overflow: visible;
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 68px;
-  padding-top: 6px;
-  padding-bottom: 6px;
-  gap: 10px;
+  min-height: 70px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 12px;
   flex-wrap: nowrap;
+  position: relative;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
   flex-shrink: 1;
 }
@@ -227,7 +229,7 @@ svg.icon {
   height: 40px;
   border-radius: 11px;
   background: linear-gradient(135deg, var(--primary-light), var(--primary));
-  color: var(--bg-white);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,13 +245,13 @@ svg.icon {
 
 .logo-text .logo-eyebrow {
   display: block;
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--primary);
-  line-height: 1.15;
-  margin-bottom: 1px;
+  line-height: 1.2;
+  margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -257,9 +259,9 @@ svg.icon {
 
 .logo-text strong {
   display: block;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--text-dark);
   white-space: nowrap;
   overflow: hidden;
@@ -268,9 +270,9 @@ svg.icon {
 
 .logo-text span.logo-sub {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--text-muted);
   margin-top: 2px;
   white-space: nowrap;
@@ -603,7 +605,7 @@ svg.icon {
 /* Catalog Section */
 .catalog-section {
   padding: 44px 0;
-  scroll-margin-top: 112px;
+  scroll-margin-top: 84px;
 }
 
 .section-head {
@@ -900,7 +902,7 @@ svg.icon {
 .section-block {
   padding: 54px 0;
   border-top: 1.5px solid var(--border);
-  scroll-margin-top: 108px;
+  scroll-margin-top: 84px;
 }
 
 .section-block.bg-white {
@@ -1630,7 +1632,7 @@ svg.icon {
     gap: 12px;
     border-bottom: 1.5px solid var(--border);
     box-shadow: var(--shadow);
-    z-index: 102;
+    z-index: 106;
   }
   .nav.open {
     display: flex;
