@@ -655,7 +655,6 @@
 
         return srcText;
       }
-
       function attachFieldTools() {
         document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(el => {
           const max = Number(el.getAttribute("maxlength"));
@@ -851,11 +850,18 @@
         };
       }
 
+      function withCacheBust(pathOrUrl) {
+        if (!pathOrUrl || pathOrUrl.startsWith("data:")) return pathOrUrl;
+        const clean = pathOrUrl.split("?")[0];
+        return `${clean}?v=${Date.now()}`;
+      }
+
       async function putGitHubFile(repoPath, contentBase64, message) {
         const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
         if (!ghOwner || !ghRepo || !ghToken) return false;
 
-        const apiUrl = `https://api.github.com/repos/${ghOwner}/${ghRepo}/contents/${repoPath}`;
+        const cleanPath = repoPath.split("?")[0];
+        const apiUrl = `https://api.github.com/repos/${ghOwner}/${ghRepo}/contents/${cleanPath}`;
         const headers = { Authorization: `token ${ghToken}`, "Content-Type": "application/json" };
 
         let sha = null;
@@ -869,7 +875,7 @@
           method: "PUT",
           headers,
           body: JSON.stringify({
-            message: message || `Update ${repoPath}`,
+            message: message || `Update ${cleanPath}`,
             content: contentBase64,
             ...(sha ? { sha } : {})
           })
@@ -882,10 +888,11 @@
         const { ghOwner, ghRepo, ghToken } = getGitHubCredentials();
         if (!ghOwner || !ghRepo || !ghToken) return dataUrl;
 
+        const cleanPath = repoPath.split("?")[0];
         const base64Content = dataUrl.split(",")[1];
-        const ok = await putGitHubFile(repoPath, base64Content, `Upload ${repoPath}`);
-        if (!ok) throw new Error(`GitHub upload failed for ${repoPath}`);
-        return repoPath;
+        const ok = await putGitHubFile(cleanPath, base64Content, `Upload ${cleanPath}`);
+        if (!ok) throw new Error(`GitHub upload failed for ${cleanPath}`);
+        return `${cleanPath}?v=${Date.now()}`;
       }
 
       async function syncSitemapToGitHub() {
@@ -1701,8 +1708,8 @@
         } else {
           s = JSON.parse(localStorage.getItem("soap_local_settings") || "{}");
         }
-        currentHeroImage = s.heroImage || "";
-        currentBgImage = s.bgImage || "";
+        currentHeroImage = s.heroImage ? withCacheBust(s.heroImage) : "";
+        currentBgImage = s.bgImage ? withCacheBust(s.bgImage) : "";
         renderHeroPreview();
         renderBgPreview();
         document.getElementById("set-phone-disp").value = s.phoneDisplay || window.SOAP_CONFIG.phoneDisplay;
@@ -1718,7 +1725,7 @@
         const btn = document.getElementById("save-settings-btn");
         const origLabel = btn.textContent;
         btn.disabled = true;
-        btn.textContent = "Загружаем фото и обновляем sitemap...";
+        btn.textContent = "Загружаем фото и сохраняем...";
 
         try {
           const savedHero = currentHeroImage
@@ -1752,13 +1759,12 @@
             ghToken: document.getElementById("gh-token").value.trim()
           };
 
+          localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
           if (db) {
             await db.collection("site_settings").doc("main").set(settingsObj, { merge: true });
-          } else {
-            localStorage.setItem("soap_local_settings", JSON.stringify(settingsObj));
           }
           await syncSitemapToGitHub();
-          alert("Настройки, фото и sitemap.xml сохранены!");
+          alert("Настройки, фото баннера и фон сайта сохранены!");
         } finally {
           btn.disabled = false;
           btn.textContent = origLabel;
