@@ -11,8 +11,15 @@
   let minOrderAmount = 300;
   let activeFilter = "all";
   let currentPage = 1;
-  let cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
+  let cart = [];
   let db = null;
+
+  try {
+    cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
+    if (!Array.isArray(cart)) cart = [];
+  } catch (e) {
+    cart = [];
+  }
 
   function resolveAssetUrl(src, bustCache = false) {
     if (!src) return "";
@@ -197,9 +204,11 @@
   }
 
   function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
-    }
+    try {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    } catch (e) {}
   }
 
   async function translateStringToEN(str) {
@@ -288,7 +297,7 @@
       });
     }
 
-    const mergedBlocks = { ...(window.SOAP_CONFIG.defaultTextBlocks || {}), ...customBlocks };
+    const mergedBlocks = { ...((window.SOAP_CONFIG && window.SOAP_CONFIG.defaultTextBlocks) || {}), ...customBlocks };
     applyTextBlocks(mergedBlocks);
 
     applySelectedCity();
@@ -452,11 +461,12 @@
   }
 
   function loadLocalFallback() {
+    const cfg = window.SOAP_CONFIG || {};
     const localProds = JSON.parse(localStorage.getItem("soap_local_products") || "null");
-    products = localProds || window.SOAP_CONFIG.demoProducts;
+    products = localProds || cfg.demoProducts || [];
 
     const localRevs = JSON.parse(localStorage.getItem("soap_local_reviews") || "null");
-    reviewsList = localRevs || window.SOAP_CONFIG.demoReviews;
+    reviewsList = localRevs || cfg.demoReviews || [];
 
     const localBlocks = JSON.parse(localStorage.getItem("soap_local_text_blocks") || "null");
     if (localBlocks) customBlocks = localBlocks;
@@ -464,18 +474,22 @@
     const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
     if (localSettings) applySiteSettings(localSettings);
 
-    const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
-    const pageSeo = allLocalSeo[PAGE_ID] || window.SOAP_CONFIG.getDefaultSeoForPage(PAGE_ID);
-    applyPageSEOData(pageSeo);
+    if (typeof cfg.getDefaultSeoForPage === "function") {
+      const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
+      const pageSeo = allLocalSeo[PAGE_ID] || cfg.getDefaultSeoForPage(PAGE_ID);
+      applyPageSEOData(pageSeo);
+    }
 
     applyFullLanguage();
   }
 
   async function initFirebase() {
-    const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
-    if (localSettings) applySiteSettings(localSettings);
+    try {
+      const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
+      if (localSettings) applySiteSettings(localSettings);
+    } catch (e) {}
 
-    const cfg = window.SOAP_CONFIG.firebase;
+    const cfg = window.SOAP_CONFIG && window.SOAP_CONFIG.firebase;
     if (!cfg || !cfg.apiKey || typeof firebase === "undefined") {
       loadLocalFallback();
       return;
@@ -520,16 +534,16 @@
   async function loadReviewsFromDB() {
     if (!db) return;
     const snap = await db.collection("reviews").orderBy("createdAt", "desc").get();
-    reviewsList = snap.empty ? window.SOAP_CONFIG.demoReviews : snap.docs.map(doc => doc.data());
+    reviewsList = snap.empty ? ((window.SOAP_CONFIG && window.SOAP_CONFIG.demoReviews) || []) : snap.docs.map(doc => doc.data());
   }
 
   async function loadProductsFromDB() {
     const snap = await db.collection("products").orderBy("createdAt", "desc").get();
-    products = snap.empty ? window.SOAP_CONFIG.demoProducts : snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    products = snap.empty ? ((window.SOAP_CONFIG && window.SOAP_CONFIG.demoProducts) || []) : snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
   }
 
   async function loadPageSEOFromDB() {
-    if (!db) return;
+    if (!db || !window.SOAP_CONFIG || typeof window.SOAP_CONFIG.getDefaultSeoForPage !== "function") return;
     const doc = await db.collection("pages_seo").doc(PAGE_ID).get();
     const def = window.SOAP_CONFIG.getDefaultSeoForPage(PAGE_ID);
     applyPageSEOData(doc.exists ? { ...def, ...doc.data() } : def);
@@ -563,7 +577,7 @@
       ? products
       : products.filter(p => Array.isArray(p.purposes) && p.purposes.includes(activeFilter));
 
-    const perPage = window.SOAP_CONFIG.itemsPerPage || 24;
+    const perPage = (window.SOAP_CONFIG && window.SOAP_CONFIG.itemsPerPage) || 24;
     const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
     if (currentPage > totalPages) currentPage = totalPages;
 
@@ -684,7 +698,7 @@
   }
 
   function renderCitiesLists(query = "") {
-    const cities = window.SOAP_CONFIG.cities;
+    const cities = (window.SOAP_CONFIG && window.SOAP_CONFIG.cities) || [];
     const footerList = document.getElementById("footer-cities-list");
     const modalGrid = document.getElementById("city-modal-grid");
     const getCityUrl = (slug) => `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}${slug}.html`;
@@ -761,7 +775,9 @@
   }
 
   function saveCart() {
-    localStorage.setItem("soap_cart", JSON.stringify(cart));
+    try {
+      localStorage.setItem("soap_cart", JSON.stringify(cart));
+    } catch (e) {}
     updateCartUI();
   }
 
@@ -895,17 +911,37 @@
   }
 
   function openCart() {
-    applySelectedCity();
-    updateCartUI();
-    document.getElementById("cart-drawer")?.classList.add("open");
-    document.getElementById("cart-backdrop")?.classList.add("open");
+    try {
+      applySelectedCity();
+      updateCartUI();
+    } catch (e) {}
+    const drawer = document.getElementById("cart-drawer");
+    const backdrop = document.getElementById("cart-backdrop");
+    if (drawer) drawer.classList.add("open");
+    if (backdrop) backdrop.classList.add("open");
     refreshIcons();
   }
 
   function closeCart() {
-    document.getElementById("cart-drawer")?.classList.remove("open");
-    document.getElementById("cart-backdrop")?.classList.remove("open");
+    const drawer = document.getElementById("cart-drawer");
+    const backdrop = document.getElementById("cart-backdrop");
+    if (drawer) drawer.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
   }
+
+  // Надёжный обработчик открытия/закрытия корзины, не зависящий от других модулей
+  document.addEventListener("click", (e) => {
+    const openBtn = e.target.closest("[data-open-cart]");
+    if (openBtn) {
+      e.preventDefault();
+      openCart();
+      return;
+    }
+    if (e.target.closest("[data-close-cart]")) {
+      e.preventDefault();
+      closeCart();
+    }
+  });
 
   function initCartEvents() {
     document.addEventListener("click", (e) => {
@@ -916,15 +952,6 @@
         return;
       }
 
-      if (e.target.closest("[data-open-cart]")) {
-        e.preventDefault();
-        openCart();
-        return;
-      }
-      if (e.target.closest("[data-close-cart]")) {
-        closeCart();
-        return;
-      }
       if (e.target.closest("[data-clear-cart]")) {
         clearCart();
         return;
@@ -999,8 +1026,8 @@
           localStorage.setItem("soap_local_orders", JSON.stringify(localOrders));
         }
 
-        const ejs = window.SOAP_CONFIG.emailjs;
-        const recipients = window.SOAP_CONFIG.orderEmails || ["olegkarpov078@gmail.com", "Novikov666kherson@gmail.com"];
+        const ejs = window.SOAP_CONFIG && window.SOAP_CONFIG.emailjs;
+        const recipients = (window.SOAP_CONFIG && window.SOAP_CONFIG.orderEmails) || ["olegkarpov078@gmail.com", "Novikov666kherson@gmail.com"];
         if (ejs && ejs.publicKey && typeof emailjs !== "undefined") {
           const itemsText = order.items
             .map(i => `${i.nameUA} x ${i.qty} шт. = ${i.price * i.qty} грн`)
@@ -1069,17 +1096,23 @@
     toggleVisibility();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function boot() {
     refreshIcons();
-    initLanguageSwitcher();
-    initFilters();
-    initExtraSections();
-    initPagination();
-    initCities();
-    initCartEvents();
-    initMobileMenu();
-    initScrollTopButton();
-    updateCartUI();
+    try { initLanguageSwitcher(); } catch (e) {}
+    try { initFilters(); } catch (e) {}
+    try { initExtraSections(); } catch (e) {}
+    try { initPagination(); } catch (e) {}
+    try { initCities(); } catch (e) {}
+    try { initCartEvents(); } catch (e) {}
+    try { initMobileMenu(); } catch (e) {}
+    try { initScrollTopButton(); } catch (e) {}
+    try { updateCartUI(); } catch (e) {}
     initFirebase();
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();
