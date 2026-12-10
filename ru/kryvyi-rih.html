@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Натуральное мыло ручной работы в г. Кривой Рог — Купить с доставкой | Мыловарыч</title>
   <meta name="description" content="Купить натуральное мыло ручной работы в г. Кривой Рог от мастера Олега Карпова. Каталог сортов и доставка Новой Почтой.">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+  <link rel="apple-touch-icon" href="../favicon-96x96.png">
   <link rel="stylesheet" href="../css/style.css?v=1210">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -31,5 +34,6 @@ localStorage.setItem("soap_selected_city","Кривой Рог");
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="../js/config.js?v=1210"></script>
 <script src="../js/app.js?v=1210"></script>
+<script>window.addEventListener('load',function(){setTimeout(function(){(function(){var isRu=true;var grid=document.getElementById("products-grid");if(grid&&!grid.children.length){var items=[{id:"lavanda",slug:"lavandovoe",name:"Лавандовое мыло",desc:"Мягкое мыло на оливковом масле и масле ши с ароматом лаванды.",price:110,weight:100,purposes:["body","face"]},{id:"kofe-skrab",slug:"kofejnyj-skrab",name:"Кофейный скраб-брусок",desc:"Скраб-мыло с молотым кофе и маслом кокоса для обновления кожи.",price:120,weight:105,purposes:["body","hands"]},{id:"glina-lico",slug:"glina-dlya-lica",name:"Мыло с белой глиной",desc:"Деликатное очищение для лица без пересушивания.",price:115,weight:100,purposes:["face","intimate"]},{id:"shampun",slug:"tverdyj-shampun",name:"Твёрдый шампунь-мыло",desc:"Брусок с репейным и касторовым маслами для ухода за волосами.",price:130,weight:95,purposes:["hair","kids"]}];function draw(f){var list=(!f||f==="all")?items:items.filter(function(x){return x.purposes.indexOf(f)!==-1;});grid.innerHTML=list.map(function(p){return '<article class="product-card"><div class="product-body"><h3 class="product-title">'+p.name+'</h3><p class="product-desc">'+p.desc+'</p><div class="product-meta-line">'+(isRu?"Вес: ":"Вага: ")+p.weight+(isRu?" г":" г")+'</div><div class="product-footer"><div class="price-box"><span class="current-price">'+p.price+(isRu?" грн":" грн")+'</span></div><button class="buy-btn" type="button" data-add-id="'+p.id+'"><span>'+(isRu?"Купить":"Купити")+'</span></button></div></div></article>';}).join("");}draw("all");var fw=document.getElementById("purpose-filters");if(fw){fw.addEventListener("click",function(e){var b=e.target.closest(".filter-chip");if(!b)return;draw(b.dataset.filter);});}}var revGrid=document.querySelector("#reviews .reviews-grid");if(revGrid&&!revGrid.children.length){var revs=[{a:"Марина К.",c:"Кривой Рог",r:5,t:"Отличное натуральное мыло, кожа после него мягкая и не сохнет. Посылка пришла в целости."},{a:"Сергей В.",c:"Николаев",r:5,t:"Беру уже второй раз: скраб и лавандовое нравятся больше всего."}];revGrid.innerHTML=revs.map(function(item){return '<div class="review-card"><div class="review-stars">'+"★".repeat(item.r)+'</div><p class="review-text">«'+item.t+'»</p><div class="review-author"><strong>'+item.a+'</strong><span>'+item.c+'</span></div></div>';}).join("");}})();},200);});</script>
 </body>
 </html>
