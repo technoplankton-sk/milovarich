@@ -1243,6 +1243,129 @@
     toggleVisibility();
   }
 
+  function initReviewModal() {
+    const reviewsSection = document.getElementById("reviews");
+    if (!reviewsSection) return;
+
+    const isRu = currentLang === "ru";
+    const isEn = currentLang === "en";
+    const btnText = isEn ? "Leave a Review" : (isRu ? "Оставить отзыв" : "Залишити відгук");
+
+    let openBtn = document.getElementById("open-review-modal-btn");
+    if (!openBtn) {
+      const head = reviewsSection.querySelector(".section-center-head") || reviewsSection.querySelector(".container");
+      if (head) {
+        const wrap = document.createElement("div");
+        wrap.style.marginTop = "14px";
+        wrap.innerHTML = `
+          <button type="button" class="btn btn-outline" id="open-review-modal-btn">
+            <i data-lucide="message-square-plus" style="width:18px;height:18px;"></i>
+            <span>${btnText}</span>
+          </button>
+        `;
+        head.appendChild(wrap);
+        openBtn = document.getElementById("open-review-modal-btn");
+        refreshIcons();
+      }
+    }
+
+    let overlay = document.getElementById("review-modal-overlay");
+    if (!overlay) {
+      const savedCity = localStorage.getItem("soap_selected_city") || (isRu ? "Николаев" : "Миколаїв");
+      const modalTitle = isEn ? "Leave a Review" : (isRu ? "Оставить отзыв о мыле" : "Залишити відгук про мило");
+      const namePh = isEn ? "Your name (e.g. Anna K.)" : (isRu ? "Ваше имя (например, Анна К.)" : "Ваше ім'я (наприклад, Анна К.)");
+      const cityPh = isEn ? "Your city" : (isRu ? "Ваш город" : "Ваше місто");
+      const textPh = isEn ? "Write which soap you tried and how you liked it..." : (isRu ? "Напишите, какой сорт попробовали и как он вам подошёл..." : "Напишіть, який сорт спробували та як він вам підійшов...");
+      const submitText = isEn ? "Submit Review" : (isRu ? "Отправить отзыв" : "Надіслати відгук");
+
+      overlay = document.createElement("div");
+      overlay.className = "overlay";
+      overlay.id = "review-modal-overlay";
+      overlay.innerHTML = `
+        <div class="modal">
+          <div class="modal-head">
+            <strong>${modalTitle}</strong>
+            <button class="close-modal" type="button" id="close-review-modal-btn" aria-label="Close">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <form id="leave-review-form" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="text" name="author" required placeholder="${namePh}" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;">
+            <input type="text" name="city" value="${savedCity}" required placeholder="${cityPh}" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;">
+            <select name="rating" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;background:#fff;">
+              <option value="5">★★★★★ (5 / 5)</option>
+              <option value="4">★★★★☆ (4 / 5)</option>
+            </select>
+            <textarea name="text" required rows="4" placeholder="${textPh}" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;resize:vertical;"></textarea>
+            <button type="submit" class="btn btn-primary">${submitText}</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      refreshIcons();
+    }
+
+    if (overlay.dataset.bound === "1") return;
+    overlay.dataset.bound = "1";
+
+    const closeBtn = document.getElementById("close-review-modal-btn");
+    const form = document.getElementById("leave-review-form");
+
+    if (openBtn) {
+      openBtn.addEventListener("click", () => overlay.classList.add("open"));
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => overlay.classList.remove("open"));
+    }
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) overlay.classList.remove("open");
+    });
+
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const author = String(fd.get("author") || "").trim();
+        const city = String(fd.get("city") || "").trim();
+        const text = String(fd.get("text") || "").trim();
+        const rating = Number(fd.get("rating") || 5);
+        if (!author || !text) return;
+
+        const newRev = {
+          authorUA: author,
+          authorRU: author,
+          authorEN: author,
+          cityUA: city,
+          cityRU: city,
+          cityEN: city,
+          rating,
+          textUA: text,
+          textRU: text,
+          textEN: text,
+          createdAt: new Date().toISOString()
+        };
+
+        try {
+          const saved = JSON.parse(localStorage.getItem("soap_local_reviews") || "[]");
+          saved.unshift(newRev);
+          localStorage.setItem("soap_local_reviews", JSON.stringify(saved.slice(0, 50)));
+        } catch (err) {}
+
+        if (db) {
+          try {
+            await withTimeout(db.collection("reviews").add(newRev), 4500);
+          } catch (err) {}
+        }
+
+        reviewsList.unshift(newRev);
+        renderReviewsList(reviewsList);
+        form.reset();
+        overlay.classList.remove("open");
+        alert(currentLang === "ru" ? "Спасибо! Ваш отзыв добавлен." : "Дякуємо! Ваш відгук додано.");
+      });
+    }
+  }
+
   function boot() {
     products = FALLBACK_PRODUCTS.slice();
     reviewsList = FALLBACK_REVIEWS.slice();
@@ -1255,6 +1378,7 @@
     try { initCartEvents(); } catch (e) {}
     try { initMobileMenu(); } catch (e) {}
     try { initScrollTopButton(); } catch (e) {}
+    try { initReviewModal(); } catch (e) {}
     renderProducts();
     renderReviewsList(reviewsList);
     try { updateCartUI(); } catch (e) {}
