@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Натуральне мило ручної роботи у м. Полтава — Купити з доставкою | Миловарич</title>
   <meta name="description" content="Купити натуральне мило ручної роботи у м. Полтава від майстра Олега Карпова. Каталог сортів та доставка Новою Поштою.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+  <link rel="apple-touch-icon" href="favicon-96x96.png">
   <link rel="stylesheet" href="css/style.css?v=1210">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -31,5 +34,6 @@ localStorage.setItem("soap_selected_city","Полтава");
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="js/config.js?v=1210"></script>
 <script src="js/app.js?v=1210"></script>
+<script>window.addEventListener('load',function(){setTimeout(function(){(function(){var isRu=false;var grid=document.getElementById("products-grid");if(grid&&!grid.children.length){var items=[{id:"lavanda",slug:"lavandovoe",name:"Лавандове мило",desc:"М'яке мило на оливковій олії та олії ши з ароматом лаванди.",price:110,weight:100,purposes:["body","face"]},{id:"kofe-skrab",slug:"kofejnyj-skrab",name:"Кавовий скраб-брусок",desc:"Скраб-мило з меленою кавою та олією кокоса для оновлення шкіри.",price:120,weight:105,purposes:["body","hands"]},{id:"glina-lico",slug:"glina-dlya-lica",name:"Мило з білою глиною",desc:"Делікатне очищення для обличчя без пересушування.",price:115,weight:100,purposes:["face","intimate"]},{id:"shampun",slug:"tverdyj-shampun",name:"Твердий шампунь-мило",desc:"Брусок з реп'яховою та касторовою оліями для догляду за волоссям.",price:130,weight:95,purposes:["hair","kids"]}];function draw(f){var list=(!f||f==="all")?items:items.filter(function(x){return x.purposes.indexOf(f)!==-1;});grid.innerHTML=list.map(function(p){return '<article class="product-card"><div class="product-body"><h3 class="product-title">'+p.name+'</h3><p class="product-desc">'+p.desc+'</p><div class="product-meta-line">'+(isRu?"Вес: ":"Вага: ")+p.weight+(isRu?" г":" г")+'</div><div class="product-footer"><div class="price-box"><span class="current-price">'+p.price+(isRu?" грн":" грн")+'</span></div><button class="buy-btn" type="button" data-add-id="'+p.id+'"><span>'+(isRu?"Купить":"Купити")+'</span></button></div></div></article>';}).join("");}draw("all");var fw=document.getElementById("purpose-filters");if(fw){fw.addEventListener("click",function(e){var b=e.target.closest(".filter-chip");if(!b)return;draw(b.dataset.filter);});}}var revGrid=document.querySelector("#reviews .reviews-grid");if(revGrid&&!revGrid.children.length){var revs=[{a:"Марина К.",c:"Полтава",r:5,t:"Чудове натуральне мило, шкіра після нього м'яка і не сохне. Посилка прийшла в цілості."},{a:"Сергій В.",c:"Миколаїв",r:5,t:"Беру вже вдруге: скраб і лавандове подобаються найбільше."}];revGrid.innerHTML=revs.map(function(item){return '<div class="review-card"><div class="review-stars">'+"★".repeat(item.r)+'</div><p class="review-text">«'+item.t+'»</p><div class="review-author"><strong>'+item.a+'</strong><span>'+item.c+'</span></div></div>';}).join("");}})();},200);});</script>
 </body>
 </html>
