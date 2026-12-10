@@ -423,13 +423,16 @@
       if (metaDesc) metaDesc.setAttribute("content", desc);
     }
     const h1El = document.getElementById("page-h1");
-    if (h1 && h1El) h1El.textContent = h1;
+    if (h1 && h1El && !h1El.textContent.trim()) h1El.textContent = h1;
 
     const delEl = document.getElementById("city-delivery-hint-text");
-    if (delivery && delEl) delEl.textContent = delivery;
+    if (delivery && delEl && PAGE_ID === "index") delEl.textContent = delivery;
 
+    // Не перезаписываем уникальный SEO-текст из HTML-файла, если нет явно сохранённого текста из админки/БД
     const seoEl = document.getElementById("seo-dynamic-content");
-    if (seoRaw && seoEl) {
+    const hasCustomSavedSeo = Boolean(data._fromSaved && seoRaw && seoRaw.trim());
+    const isSeoBlockEmpty = Boolean(seoEl && !seoEl.innerHTML.trim());
+    if (seoEl && (hasCustomSavedSeo || (isSeoBlockEmpty && seoRaw))) {
       const lines = seoRaw.split(/\n+/).map(l => l.trim()).filter(Boolean);
       if (lines.length) {
         const heading = lines[0];
@@ -478,10 +481,11 @@
     const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
     if (localSettings) applySiteSettings(localSettings);
 
-    if (typeof cfg.getDefaultSeoForPage === "function") {
-      const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
-      const pageSeo = allLocalSeo[PAGE_ID] || cfg.getDefaultSeoForPage(PAGE_ID);
-      applyPageSEOData(pageSeo);
+    const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
+    if (allLocalSeo[PAGE_ID]) {
+      applyPageSEOData({ ...allLocalSeo[PAGE_ID], _fromSaved: true });
+    } else if (typeof cfg.getDefaultSeoForPage === "function") {
+      applyPageSEOData({ ...cfg.getDefaultSeoForPage(PAGE_ID), _fromSaved: false });
     }
 
     applyFullLanguage();
@@ -547,10 +551,13 @@
   }
 
   async function loadPageSEOFromDB() {
-    if (!db || !window.SOAP_CONFIG || typeof window.SOAP_CONFIG.getDefaultSeoForPage !== "function") return;
+    if (!db) return;
     const doc = await db.collection("pages_seo").doc(PAGE_ID).get();
-    const def = window.SOAP_CONFIG.getDefaultSeoForPage(PAGE_ID);
-    applyPageSEOData(doc.exists ? { ...def, ...doc.data() } : def);
+    if (doc.exists) {
+      applyPageSEOData({ ...doc.data(), _fromSaved: true });
+    } else if (window.SOAP_CONFIG && typeof window.SOAP_CONFIG.getDefaultSeoForPage === "function") {
+      applyPageSEOData({ ...window.SOAP_CONFIG.getDefaultSeoForPage(PAGE_ID), _fromSaved: false });
+    }
   }
 
   async function trackVisit() {
@@ -1161,3 +1168,6 @@
     boot();
   }
 })();
+```[cite: 16]
+
+Сохрани этот `js/app.js` поверх старого и проверь любую сгенерированную страницу города — теперь уникальный текст из HTML не будет затираться старым шаблоном[cite: 16].
