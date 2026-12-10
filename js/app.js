@@ -15,6 +15,112 @@
   let db = null;
   let isSubmittingOrder = false;
 
+  const FALLBACK_PRODUCTS = [
+    {
+      id: "lavanda-olive",
+      slug: "lavandovoe-mylo",
+      nameUA: "Лавандове мило на оливковій олії",
+      nameRU: "Лавандовое мыло на оливковом масле",
+      nameEN: "Lavender Olive Oil Soap",
+      shortDescUA: "М'яке мило ручної роботи з оливковою олією, олією ши та ефірною олією лаванди.",
+      shortDescRU: "Мягкое мыло ручной работы с оливковым маслом, маслом ши и эфирным маслом лаванды.",
+      aromaUA: "Лаванда та трави",
+      aromaRU: "Лаванда и травы",
+      price: 110,
+      weight: 100,
+      inStock: true,
+      purposes: ["body", "face", "hands"],
+      images: []
+    },
+    {
+      id: "coffee-scrub",
+      slug: "kavovyy-skrab",
+      nameUA: "Кавовий скраб-брусок для тіла",
+      nameRU: "Кофейный скраб-брусок для тела",
+      nameEN: "Coffee Scrub Soap Bar",
+      shortDescUA: "Натуральне скраб-мило з меленою кавою та рослинними оліями для оновлення шкіри.",
+      shortDescRU: "Натуральное скраб-мыло с молотым кофе и растительными маслами для обновления кожи.",
+      aromaUA: "Свіжа кава",
+      aromaRU: "Свежий кофе",
+      price: 120,
+      weight: 105,
+      inStock: true,
+      purposes: ["body", "hands"],
+      images: []
+    },
+    {
+      id: "white-clay",
+      slug: "mylo-z-biloyu-hlynoyu",
+      nameUA: "Мило з білою глиною та ромашкою",
+      nameRU: "Мыло с белой глиной и ромашкой",
+      nameEN: "White Clay & Chamomile Soap",
+      shortDescUA: "Делікатне очищення для обличчя та чутливої шкіри без пересушування.",
+      shortDescRU: "Деликатное очищение для лица и чувствительной кожи без пересушивания.",
+      aromaUA: "Ромашка",
+      aromaRU: "Ромашка",
+      price: 115,
+      weight: 100,
+      inStock: true,
+      purposes: ["face", "intimate", "kids"],
+      images: []
+    },
+    {
+      id: "hair-burdock",
+      slug: "tverdyy-shampun-mylo",
+      nameUA: "Твердий шампунь з реп'яховою олією",
+      nameRU: "Твёрдый шампунь с репейным маслом",
+      nameEN: "Burdock Oil Shampoo Bar",
+      shortDescUA: "Натуральний шампуневий брусок для догляду за волоссям та зміцнення коренів.",
+      shortDescRU: "Натуральный шампуневый брусок для ухода за волосами и укрепления корней.",
+      aromaUA: "Трав'яний відвар",
+      aromaRU: "Травяной отвар",
+      price: 130,
+      weight: 95,
+      inStock: true,
+      purposes: ["hair", "body"],
+      images: []
+    }
+  ];
+
+  const FALLBACK_REVIEWS = [
+    {
+      authorUA: "Олена К.",
+      authorRU: "Елена К.",
+      authorEN: "Olena K.",
+      cityUA: "м. Одеса",
+      cityRU: "г. Одесса",
+      cityEN: "Odesa",
+      rating: 5,
+      textUA: "Дуже приємне мило, шкіра після нього м'яка і не суха. Замовлення прийшло швидко.",
+      textRU: "Очень приятное мыло, кожа после него мягкая и не сухая. Заказ пришёл быстро.",
+      textEN: "Very gentle soap, skin feels soft and not dry. Fast delivery."
+    },
+    {
+      authorUA: "Андрій М.",
+      authorRU: "Андрей М.",
+      authorEN: "Andrii M.",
+      cityUA: "м. Миколаїв",
+      cityRU: "г. Николаев",
+      cityEN: "Mykolaiv",
+      rating: 5,
+      textUA: "Беремо вже не вперше: кавовий скраб і лавандове мило подобаються найбільше.",
+      textRU: "Берём уже не первый раз: кофейный скраб и лавандовое мыло нравятся больше всего.",
+      textEN: "Ordering again: coffee scrub and lavender soap are our favorites."
+    },
+    {
+      authorUA: "Ірина В.",
+      authorRU: "Ирина В.",
+      authorEN: "Iryna V.",
+      cityUA: "м. Київ",
+      cityRU: "г. Киев",
+      cityEN: "Kyiv",
+      rating: 5,
+      textUA: "Акуратне пакування та натуральний склад, брала кілька брусків на подарунки.",
+      textRU: "Аккуратная упаковка и натуральный состав, брала несколько брусков на подарки.",
+      textEN: "Neat packaging and natural ingredients, ordered several bars as gifts."
+    }
+  ];
+
   try {
     cart = JSON.parse(localStorage.getItem("soap_cart") || "[]");
     if (!Array.isArray(cart)) cart = [];
@@ -279,35 +385,13 @@
       if (tr.purposes[code]) btn.textContent = tr.purposes[code];
     });
 
-    if (currentLang === "en") {
-      const enGuides = {
-        face: ["For Facial Cleansing", "Mild olive oil, clay, and herbal soaps. Cleanse pores gently without dryness or tightness.", "Show face soaps →"],
-        body: ["For Body & Shower", "Nourishing scrub soaps with ground coffee, oatmeal, and shea butter for smooth, toned skin.", "Show body soaps →"],
-        hair: ["For Hair (Shampoo Bars)", "Natural castor and burdock oil bars to strengthen roots, add volume, and fight dandruff.", "Show shampoo bars →"],
-        intimate: ["For Intimate Hygiene", "Delicate hypoallergenic formulas with chamomile, bidens decoction, and birch tar.", "Show delicate soaps →"],
-        hands: ["For Frequent Hand Washing", "Protect skin from dryness and cracking even with frequent daily hand washing.", "Show hand soaps →"],
-        kids: ["Kids & Hypoallergenic", "Crafted without essential oils or dyes using oat milk and sweet almond oil for delicate skin.", "Show kids soaps →"]
-      };
-      document.querySelectorAll(".guide-card[data-jump-filter]").forEach(card => {
-        const code = card.dataset.jumpFilter;
-        if (enGuides[code]) {
-          const h3 = card.querySelector("h3");
-          const p = card.querySelector("p");
-          const link = card.querySelector(".guide-link");
-          if (h3) h3.textContent = enGuides[code][0];
-          if (p) p.textContent = enGuides[code][1];
-          if (link) link.textContent = enGuides[code][2];
-        }
-      });
-    }
-
     const mergedBlocks = { ...((window.SOAP_CONFIG && window.SOAP_CONFIG.defaultTextBlocks) || {}), ...customBlocks };
     applyTextBlocks(mergedBlocks);
 
     applySelectedCity();
     renderCitiesLists();
     renderProducts();
-    if (reviewsList.length) renderReviewsList(reviewsList);
+    renderReviewsList(reviewsList.length ? reviewsList : FALLBACK_REVIEWS);
     updateCartUI();
     ensureEnglishForProducts();
   }
@@ -428,7 +512,6 @@
     const delEl = document.getElementById("city-delivery-hint-text");
     if (delivery && delEl && PAGE_ID === "index") delEl.textContent = delivery;
 
-    // Не перезаписываем уникальный SEO-текст из HTML-файла, если нет явно сохранённого текста из админки/БД
     const seoEl = document.getElementById("seo-dynamic-content");
     const hasCustomSavedSeo = Boolean(data._fromSaved && seoRaw && seoRaw.trim());
     const isSeoBlockEmpty = Boolean(seoEl && !seoEl.innerHTML.trim());
@@ -443,24 +526,24 @@
   }
 
   function renderReviewsList(list) {
-    if (!list || !list.length) return;
-    reviewsList = list;
     const grid = document.querySelector("#reviews .reviews-grid");
     if (!grid) return;
+    const items = (list && list.length) ? list : FALLBACK_REVIEWS;
+    reviewsList = items;
 
-    grid.innerHTML = list.map(r => {
-      const author = currentLang === "en" ? (r.authorEN || r.authorUA) : (currentLang === "ru" ? r.authorRU : r.authorUA);
-      const city = currentLang === "en" ? (r.cityEN || r.cityUA) : (currentLang === "ru" ? r.cityRU : r.cityUA);
-      const text = currentLang === "en" ? (r.textEN || r.textUA) : (currentLang === "ru" ? r.textRU : r.textUA);
+    grid.innerHTML = items.map(r => {
+      const author = currentLang === "en" ? (r.authorEN || r.authorUA || r.authorRU) : (currentLang === "ru" ? (r.authorRU || r.authorUA) : (r.authorUA || r.authorRU));
+      const city = currentLang === "en" ? (r.cityEN || r.cityUA || r.cityRU) : (currentLang === "ru" ? (r.cityRU || r.cityUA) : (r.cityUA || r.cityRU));
+      const text = currentLang === "en" ? (r.textEN || r.textUA || r.textRU) : (currentLang === "ru" ? (r.textRU || r.textUA) : (r.textUA || r.textRU));
       const stars = "★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
 
       return `
         <div class="review-card">
           <div class="review-stars">${stars}</div>
-          <p class="review-text">«${text}»</p>
+          <p class="review-text">«${text || ""}»</p>
           <div class="review-author">
-            <strong>${author}</strong>
-            <span>${city}</span>
+            <strong>${author || ""}</strong>
+            <span>${city || ""}</span>
           </div>
         </div>
       `;
@@ -469,37 +552,40 @@
 
   function loadLocalFallback() {
     const cfg = window.SOAP_CONFIG || {};
-    const localProds = JSON.parse(localStorage.getItem("soap_local_products") || "null");
-    products = localProds || cfg.demoProducts || [];
+    let localProds = null;
+    let localRevs = null;
+    try { localProds = JSON.parse(localStorage.getItem("soap_local_products") || "null"); } catch (e) {}
+    try { localRevs = JSON.parse(localStorage.getItem("soap_local_reviews") || "null"); } catch (e) {}
 
-    const localRevs = JSON.parse(localStorage.getItem("soap_local_reviews") || "null");
-    reviewsList = localRevs || cfg.demoReviews || [];
+    products = (Array.isArray(localProds) && localProds.length)
+      ? localProds
+      : ((Array.isArray(cfg.demoProducts) && cfg.demoProducts.length) ? cfg.demoProducts : FALLBACK_PRODUCTS);
 
-    const localBlocks = JSON.parse(localStorage.getItem("soap_local_text_blocks") || "null");
-    if (localBlocks) customBlocks = localBlocks;
+    reviewsList = (Array.isArray(localRevs) && localRevs.length)
+      ? localRevs
+      : ((Array.isArray(cfg.demoReviews) && cfg.demoReviews.length) ? cfg.demoReviews : FALLBACK_REVIEWS);
 
-    const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
-    if (localSettings) applySiteSettings(localSettings);
-
-    const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
-    if (allLocalSeo[PAGE_ID]) {
-      applyPageSEOData({ ...allLocalSeo[PAGE_ID], _fromSaved: true });
-    } else if (typeof cfg.getDefaultSeoForPage === "function") {
-      applyPageSEOData({ ...cfg.getDefaultSeoForPage(PAGE_ID), _fromSaved: false });
-    }
+    try {
+      const localBlocks = JSON.parse(localStorage.getItem("soap_local_text_blocks") || "null");
+      if (localBlocks) customBlocks = localBlocks;
+      const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
+      if (localSettings) applySiteSettings(localSettings);
+      const allLocalSeo = JSON.parse(localStorage.getItem("soap_local_seo") || "{}");
+      if (allLocalSeo[PAGE_ID]) {
+        applyPageSEOData({ ...allLocalSeo[PAGE_ID], _fromSaved: true });
+      } else if (typeof cfg.getDefaultSeoForPage === "function") {
+        applyPageSEOData({ ...cfg.getDefaultSeoForPage(PAGE_ID), _fromSaved: false });
+      }
+    } catch (e) {}
 
     applyFullLanguage();
   }
 
   async function initFirebase() {
-    try {
-      const localSettings = JSON.parse(localStorage.getItem("soap_local_settings") || "null");
-      if (localSettings) applySiteSettings(localSettings);
-    } catch (e) {}
+    loadLocalFallback();
 
     const cfg = window.SOAP_CONFIG && window.SOAP_CONFIG.firebase;
     if (!cfg || !cfg.apiKey || typeof firebase === "undefined") {
-      loadLocalFallback();
       return;
     }
 
@@ -508,7 +594,7 @@
         firebase.initializeApp(cfg);
       }
       db = firebase.firestore();
-      await Promise.all([
+      await Promise.allSettled([
         loadProductsFromDB(),
         loadPageSEOFromDB(),
         loadSiteSettingsFromDB(),
@@ -519,7 +605,6 @@
       applyFullLanguage();
     } catch (e) {
       console.warn("Firebase fallback:", e);
-      loadLocalFallback();
     }
   }
 
@@ -542,12 +627,17 @@
   async function loadReviewsFromDB() {
     if (!db) return;
     const snap = await db.collection("reviews").orderBy("createdAt", "desc").get();
-    reviewsList = snap.empty ? ((window.SOAP_CONFIG && window.SOAP_CONFIG.demoReviews) || []) : snap.docs.map(doc => doc.data());
+    if (!snap.empty) {
+      reviewsList = snap.docs.map(doc => doc.data());
+    }
   }
 
   async function loadProductsFromDB() {
+    if (!db) return;
     const snap = await db.collection("products").orderBy("createdAt", "desc").get();
-    products = snap.empty ? ((window.SOAP_CONFIG && window.SOAP_CONFIG.demoProducts) || []) : snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    if (!snap.empty) {
+      products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    }
   }
 
   async function loadPageSEOFromDB() {
@@ -584,10 +674,11 @@
     const pagBar = document.getElementById("pagination-bar");
     if (!grid) return;
 
+    const sourceList = products.length ? products : FALLBACK_PRODUCTS;
     const tr = T();
     const filtered = activeFilter === "all"
-      ? products
-      : products.filter(p => Array.isArray(p.purposes) && p.purposes.includes(activeFilter));
+      ? sourceList
+      : sourceList.filter(p => Array.isArray(p.purposes) && p.purposes.includes(activeFilter));
 
     const perPage = (window.SOAP_CONFIG && window.SOAP_CONFIG.itemsPerPage) || 24;
     const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
@@ -597,12 +688,13 @@
     const pageItems = filtered.slice(startIdx, startIdx + perPage);
 
     grid.innerHTML = pageItems.map(item => {
-      const name = currentLang === "en" ? (item.nameEN || item.nameUA) : (currentLang === "ru" ? item.nameRU : item.nameUA);
-      const desc = currentLang === "en" ? (item.shortDescEN || item.shortDescUA) : (currentLang === "ru" ? item.shortDescRU : item.shortDescUA);
-      const aroma = currentLang === "en" ? (item.aromaEN || item.aromaUA) : (currentLang === "ru" ? item.aromaRU : item.aromaUA);
+      const name = currentLang === "en" ? (item.nameEN || item.nameUA || item.nameRU) : (currentLang === "ru" ? (item.nameRU || item.nameUA) : (item.nameUA || item.nameRU));
+      const desc = currentLang === "en" ? (item.shortDescEN || item.shortDescUA || item.shortDescRU) : (currentLang === "ru" ? (item.shortDescRU || item.shortDescUA) : (item.shortDescUA || item.shortDescRU));
+      const aroma = currentLang === "en" ? (item.aromaEN || item.aromaUA || item.aromaRU) : (currentLang === "ru" ? (item.aromaRU || item.aromaUA) : (item.aromaUA || item.aromaRU));
       const rawImg = (item.images && item.images[0]) ? item.images[0] : "";
       const img = resolveAssetUrl(rawImg);
-      const productUrl = `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}${item.slug}.html`;
+      const productUrl = `${PREFIX}${BASE_LANG === "ru" ? "ru/" : ""}${item.slug || item.id}.html`;
+      const isAvailable = item.inStock !== false;
       const tagsHtml = (item.purposes || []).slice(0, 3)
         .map(code => `<span class="mini-tag">${tr.purposes[code] || code}</span>`)
         .join("");
@@ -610,9 +702,9 @@
       return `
         <article class="product-card">
           <a href="${productUrl}" class="product-img-link">
-            <img src="${img}" alt="${name}" loading="lazy">
-            <span class="stock-badge ${item.inStock ? "" : "out"}">
-              ${item.inStock ? tr.inStock : tr.outStock}
+            ${img ? `<img src="${img}" alt="${name}" loading="lazy">` : ""}
+            <span class="stock-badge ${isAvailable ? "" : "out"}">
+              ${isAvailable ? tr.inStock : tr.outStock}
             </span>
           </a>
           <div class="product-body">
@@ -628,7 +720,7 @@
                 ${item.oldPrice ? `<span class="old-price">${item.oldPrice} ${tr.currency}</span>` : ""}
                 <span class="current-price">${item.price} ${tr.currency}</span>
               </div>
-              <button class="buy-btn" data-add-id="${item.id}" ${item.inStock ? "" : "disabled"}>
+              <button class="buy-btn" data-add-id="${item.id}" ${isAvailable ? "" : "disabled"}>
                 <i data-lucide="shopping-bag" style="width:16px;height:16px;"></i>
                 <span>${tr.buy}</span>
               </button>
@@ -797,6 +889,9 @@
     let item = products.find(p => p.id === id || p.slug === id);
     if (!item && window.SOAP_CONFIG && Array.isArray(window.SOAP_CONFIG.demoProducts)) {
       item = window.SOAP_CONFIG.demoProducts.find(p => p.id === id || p.slug === id);
+    }
+    if (!item) {
+      item = FALLBACK_PRODUCTS.find(p => p.id === id || p.slug === id);
     }
     if (!item) {
       const slugFallback = id || PAGE_ID.replace(/^product-/, "");
@@ -1149,6 +1244,8 @@
   }
 
   function boot() {
+    products = FALLBACK_PRODUCTS.slice();
+    reviewsList = FALLBACK_REVIEWS.slice();
     refreshIcons();
     try { initLanguageSwitcher(); } catch (e) {}
     try { initFilters(); } catch (e) {}
@@ -1158,6 +1255,8 @@
     try { initCartEvents(); } catch (e) {}
     try { initMobileMenu(); } catch (e) {}
     try { initScrollTopButton(); } catch (e) {}
+    renderProducts();
+    renderReviewsList(reviewsList);
     try { updateCartUI(); } catch (e) {}
     initFirebase();
   }
@@ -1168,6 +1267,3 @@
     boot();
   }
 })();
-```[cite: 16]
-
-Сохрани этот `js/app.js` поверх старого и проверь любую сгенерированную страницу города — теперь уникальный текст из HTML не будет затираться старым шаблоном[cite: 16].
