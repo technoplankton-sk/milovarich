@@ -146,6 +146,7 @@
       inStock: "В наявності",
       outStock: "Закінчилось",
       buy: "Купити",
+      details: "Детальніше",
       weight: "Вага",
       gr: "г",
       currency: "грн",
@@ -165,7 +166,8 @@
         hands: "Для рук",
         hair: "Для волосся",
         intimate: "Інтимна гігієна",
-        kids: "Дитяче"
+        kids: "Дитяче",
+        candles: "Свічки"
       },
       ui: {
         brandEyebrow: "Інтернет-магазин Миловарич",
@@ -201,6 +203,7 @@
       inStock: "В наличии",
       outStock: "Закончилось",
       buy: "Купить",
+      details: "Подробнее",
       weight: "Вес",
       gr: "г",
       currency: "грн",
@@ -220,7 +223,8 @@
         hands: "Для рук",
         hair: "Для волос",
         intimate: "Интимная гигиена",
-        kids: "Детское"
+        kids: "Детское",
+        candles: "Свечи"
       },
       ui: {
         brandEyebrow: "Интернет-магазин Мыловарыч",
@@ -256,6 +260,7 @@
       inStock: "In Stock",
       outStock: "Out of Stock",
       buy: "Buy",
+      details: "Details",
       weight: "Weight",
       gr: "g",
       currency: "UAH",
@@ -275,7 +280,8 @@
         hands: "For Hands",
         hair: "For Hair",
         intimate: "Intimate Care",
-        kids: "Kids & Baby"
+        kids: "Kids & Baby",
+        candles: "Candles"
       },
       ui: {
         brandEyebrow: "Mylovarych Online Store",
@@ -586,6 +592,7 @@
 
     const cfg = window.SOAP_CONFIG && window.SOAP_CONFIG.firebase;
     if (!cfg || !cfg.apiKey || typeof firebase === "undefined") {
+      try { initProductGallery(); } catch (e) {}
       return;
     }
 
@@ -603,8 +610,10 @@
         trackVisit()
       ]);
       applyFullLanguage();
+      try { initProductGallery(); } catch (e) {}
     } catch (e) {
       console.warn("Firebase fallback:", e);
+      try { initProductGallery(); } catch (err) {}
     }
   }
 
@@ -720,10 +729,13 @@
                 ${item.oldPrice ? `<span class="old-price">${item.oldPrice} ${tr.currency}</span>` : ""}
                 <span class="current-price">${item.price} ${tr.currency}</span>
               </div>
-              <button class="buy-btn" data-add-id="${item.id}" ${isAvailable ? "" : "disabled"}>
-                <i data-lucide="shopping-bag" style="width:16px;height:16px;"></i>
-                <span>${tr.buy}</span>
-              </button>
+              <div class="product-footer-actions">
+                <a href="${productUrl}" class="details-btn">${tr.details}</a>
+                <button class="buy-btn" data-add-id="${item.id}" ${isAvailable ? "" : "disabled"}>
+                  <i data-lucide="shopping-bag" style="width:16px;height:16px;"></i>
+                  <span>${tr.buy}</span>
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -760,6 +772,16 @@
   function initFilters() {
     const wrap = document.getElementById("purpose-filters");
     if (!wrap) return;
+
+    if (!wrap.querySelector('[data-filter="candles"]')) {
+      const btn = document.createElement("button");
+      btn.className = "filter-chip";
+      btn.type = "button";
+      btn.dataset.filter = "candles";
+      btn.textContent = T().purposes.candles;
+      wrap.appendChild(btn);
+    }
+
     wrap.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-chip");
       if (!btn) return;
@@ -1364,6 +1386,69 @@
         alert(currentLang === "ru" ? "Спасибо! Ваш отзыв добавлен." : "Дякуємо! Ваш відгук додано.");
       });
     }
+  }
+
+  function initProductGallery() {
+    if (!PAGE_ID.startsWith("product-")) return;
+
+    const mainImg = document.querySelector(".product-gallery img, .product-photo img, main .gallery img, main img");
+    if (!mainImg) return;
+
+    const slug = PAGE_ID.replace(/^product-/, "");
+    const item = products.find(p => p.slug === slug || p.id === slug)
+      || ((window.SOAP_CONFIG && window.SOAP_CONFIG.demoProducts) || []).find(p => p.slug === slug || p.id === slug);
+
+    const rawImages = (item && Array.isArray(item.images) && item.images.length)
+      ? item.images.filter(Boolean)
+      : Array.from(document.querySelectorAll(".product-gallery img, .product-thumbs img, .thumb-img"))
+          .map(img => img.getAttribute("src"))
+          .filter(Boolean);
+
+    const uniqueImages = Array.from(new Set(rawImages.map(src => resolveAssetUrl(src))));
+    if (uniqueImages.length < 2) return;
+
+    const wrap = mainImg.parentElement;
+    if (!wrap || wrap.dataset.galleryInit === "1") return;
+    wrap.dataset.galleryInit = "1";
+    wrap.classList.add("pg-gallery-wrap");
+
+    let idx = 0;
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "pg-nav-btn pg-prev";
+    prevBtn.setAttribute("aria-label", "Предыдущее фото");
+    prevBtn.innerHTML = "&#10094;";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "pg-nav-btn pg-next";
+    nextBtn.setAttribute("aria-label", "Следующее фото");
+    nextBtn.innerHTML = "&#10095;";
+
+    const counter = document.createElement("div");
+    counter.className = "pg-counter";
+
+    function showSlide(n) {
+      idx = (n + uniqueImages.length) % uniqueImages.length;
+      mainImg.src = uniqueImages[idx];
+      counter.textContent = `${idx + 1} / ${uniqueImages.length}`;
+    }
+
+    prevBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showSlide(idx - 1);
+    });
+    nextBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showSlide(idx + 1);
+    });
+
+    wrap.appendChild(prevBtn);
+    wrap.appendChild(nextBtn);
+    wrap.appendChild(counter);
+    showSlide(0);
   }
 
   function boot() {
