@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Админ-панель — Мастерская Олега Карпова</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b4d32'/%3E%3Cpath d='M44 18C28 18 20 27 20 42c6 0 13-3 18-8 5-5 8-12 6-16z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 46l14-14' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+  <link rel="apple-touch-icon" href="favicon-96x96.png">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
@@ -21,7 +23,7 @@
       --danger: #c93838;
       --radius: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
     button, input, select, textarea { font-family: inherit; }
 
@@ -92,7 +94,7 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .checkbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
     .checkbox-grid label { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 0.88rem; cursor: pointer; margin: 0; }
 
     .admin-product-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -127,7 +129,7 @@
     <form class="login-card" id="login-form">
       <div class="login-icon"><i data-lucide="lock"></i></div>
       <h1>Вход в админ-панель</h1>
-      <p>Мастерская натурального мыла Олега Карпова</p>
+      <p>Мастерская натурального мыла и свечей Олега Карпова</p>
       <div class="field">
         <label for="admin-pass-input">Пароль администратора</label>
         <input type="password" id="admin-pass-input" placeholder="Введите пароль..." autocomplete="current-password" required>
@@ -143,7 +145,7 @@
 
   <div class="admin-app" id="admin-app">
     <header class="admin-header">
-      <h2><i data-lucide="leaf"></i> Админ-панель — Мыло Олега Карпова</h2>
+      <h2><i data-lucide="leaf"></i> Админ-панель — Мыло и свечи Олега Карпова</h2>
       <div style="display:flex;gap:10px;align-items:center;">
         <a href="index.html" target="_blank" class="btn btn-outline btn-sm">Открыть сайт ↗</a>
         <button class="btn btn-danger btn-sm" id="logout-btn">Выйти</button>
@@ -152,7 +154,7 @@
 
     <div class="admin-layout">
       <aside class="sidebar">
-        <button class="tab-btn active" data-tab="products"><i data-lucide="package"></i> Товары (Мыло)</button>
+        <button class="tab-btn active" data-tab="products"><i data-lucide="package"></i> Товары (Мыло и свечи)</button>
         <button class="tab-btn" data-tab="reviews"><i data-lucide="message-square"></i> Отзывы</button>
         <button class="tab-btn" data-tab="blocks"><i data-lucide="layout-template"></i> Блоки главной</button>
         <button class="tab-btn" data-tab="seo"><i data-lucide="map-pin"></i> SEO городов (24)</button>
@@ -168,13 +170,13 @@
 
         <section class="panel active" id="tab-products">
           <div class="panel-head">
-            <h3>Каталог мыла (автоперевод UA→RU и на EN + sitemap.xml + GitHub)</h3>
-            <button class="btn btn-primary" id="new-product-btn">+ Добавить новый сорт</button>
+            <h3>Каталог мыла и свечей (автоперевод UA→RU и на EN + sitemap.xml + GitHub)</h3>
+            <button class="btn btn-primary" id="new-product-btn">+ Добавить новый товар</button>
           </div>
 
           <form id="product-form" style="display:none;background:var(--bg);padding:18px;border-radius:14px;border:1.5px solid var(--border);margin-bottom:22px;">
             <input type="hidden" id="prod-id">
-            <h4 id="prod-form-title" style="margin-bottom:14px;">Новый сорт мыла</h4>
+            <h4 id="prod-form-title" style="margin-bottom:14px;">Новый товар (мыло или свеча)</h4>
 
             <div class="grid-2">
               <div class="field"><label>Название на украинском (UA) *</label><input type="text" id="prod-name-ua" maxlength="60" required><span class="field-hint">Оптимально до 45 символов.</span></div>
@@ -205,12 +207,12 @@
             </div>
 
             <div class="grid-2">
-              <div class="field"><label>Основные компоненты (UA)</label><input type="text" id="prod-comp-ua" maxlength="120" placeholder="Ефірна олія лаванди, оливкова олія..."></div>
-              <div class="field"><label>Основные компоненты (RU)</label><input type="text" id="prod-comp-ru" data-translate-from="prod-comp-ua" maxlength="120" placeholder="Эфирное масло лаванды, оливковое масло..."></div>
+              <div class="field"><label>Основные компоненты (UA)</label><input type="text" id="prod-comp-ua" maxlength="120" placeholder="Ефірна олія лаванди, оливкова олія або соєвий віск..."></div>
+              <div class="field"><label>Основные компоненты (RU)</label><input type="text" id="prod-comp-ru" data-translate-from="prod-comp-ua" maxlength="120" placeholder="Эфирное масло лаванды, оливковое масло или соевый воск..."></div>
             </div>
 
             <div class="field">
-              <label>Назначение (можно выбрать несколько):</label>
+              <label>Назначение и категория (можно выбрать несколько):</label>
               <div class="checkbox-grid" id="prod-purposes">
                 <label><input type="checkbox" value="body" checked> Для тела</label>
                 <label><input type="checkbox" value="face"> Для лица</label>
@@ -218,12 +220,13 @@
                 <label><input type="checkbox" value="hair"> Для волос</label>
                 <label><input type="checkbox" value="intimate"> Для интимной гигиены</label>
                 <label><input type="checkbox" value="kids"> Детское</label>
+                <label><input type="checkbox" value="candles"> Свечи / Свічки</label>
               </div>
             </div>
 
             <div class="grid-2">
-              <div class="field"><label>Тип кожи (UA)</label><input type="text" id="prod-skin-ua" value="Для всіх типів шкіри" maxlength="55"></div>
-              <div class="field"><label>Тип кожи (RU)</label><input type="text" id="prod-skin-ru" data-translate-from="prod-skin-ua" value="Для всех типов кожи" maxlength="55"></div>
+              <div class="field"><label>Тип кожи / применение (UA)</label><input type="text" id="prod-skin-ua" value="Для всіх типів шкіри" maxlength="55"></div>
+              <div class="field"><label>Тип кожи / применение (RU)</label><input type="text" id="prod-skin-ru" data-translate-from="prod-skin-ua" value="Для всех типов кожи" maxlength="55"></div>
             </div>
 
             <div class="grid-2">
@@ -659,6 +662,7 @@
 
         return srcText;
       }
+
       function attachFieldTools() {
         document.querySelectorAll("input[maxlength], textarea[maxlength]").forEach(el => {
           const max = Number(el.getAttribute("maxlength"));
@@ -970,7 +974,7 @@
       document.getElementById("new-product-btn").addEventListener("click", () => {
         document.getElementById("product-form").reset();
         document.getElementById("prod-id").value = "";
-        document.getElementById("prod-form-title").textContent = "Добавить новый сорт мыла";
+        document.getElementById("prod-form-title").textContent = "Добавить новый товар (мыло или свеча)";
         currentPhotos = [];
         renderPhotoThumbs();
         document.getElementById("product-form").style.display = "block";
@@ -1001,7 +1005,8 @@
               <img src="${(p.images && p.images[0]) || ""}">
               <div>
                 <strong>${p.nameUA}</strong> <span style="color:var(--muted);">/ ${p.nameRU}</span>
-                ${p.nameEN ? `<span style="font-size:0.78rem;background:#e4efe8;color:var(--primary);padding:2px 6px;border-radius:5px;margin-left:6px;">EN: ${p.nameEN}</span>` : ""}<br>
+                ${p.nameEN ? `<span style="font-size:0.78rem;background:#e4efe8;color:var(--primary);padding:2px 6px;border-radius:5px;margin-left:6px;">EN: ${p.nameEN}</span>` : ""}
+                ${Array.isArray(p.purposes) && p.purposes.includes("candles") ? `<span style="font-size:0.78rem;background:#fff0d6;color:#9a5200;padding:2px 6px;border-radius:5px;margin-left:6px;">Свечи</span>` : ""}<br>
                 <span style="font-size:0.86rem;color:var(--primary);font-weight:700;">${p.price} грн</span> •
                 <span style="font-size:0.82rem;">${p.inStock ? "В наличии" : "Закончилось"}</span>
               </div>
@@ -1071,19 +1076,27 @@
         const comp = isRu ? p.componentsRU : p.componentsUA;
         const skin = isRu ? p.skinTypeRU : p.skinTypeUA;
         const shelf = isRu ? p.shelfLifeRU : p.shelfLifeUA;
-        const rawImg = (p.images && p.images[0]) || "";
-        const mainImg = (rawImg && !rawImg.startsWith("http") && !rawImg.startsWith("data:")) ? (prefix + rawImg) : rawImg;
+        const images = (Array.isArray(p.images) && p.images.length ? p.images : []).map(src =>
+          (src && !src.startsWith("http") && !src.startsWith("data:") && !src.startsWith("../")) ? (prefix + src) : src
+        );
+        const mainImg = images[0] || "";
         const backLabel = isRu ? "← Вернуться в каталог" : "← Повернутись до каталогу";
         const homeHref = `${prefix}${isRu ? "ru/" : ""}index.html#catalog`;
+        const hasMulti = images.length > 1;
+        const thumbsHtml = hasMulti
+          ? `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;" id="prod-thumbs">${images.map((src, i) => `<img src="${src}" data-idx="${i}" style="width:68px;height:68px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ${i === 0 ? "var(--primary)" : "var(--border)"};">`).join("")}</div>`
+          : "";
 
         return `<!DOCTYPE html>
 <html lang="${isRu ? "ru" : "uk"}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${name} — ${isRu ? "Купить натуральное мыло ручной работы" : "Купити натуральне мило ручної роботи"}</title>
+  <title>${name} — ${isRu ? "Купить натуральное мыло и свечи ручной работы" : "Купити натуральне мило та свічки ручної роботи"}</title>
   <meta name="description" content="${(isRu ? p.shortDescRU : p.shortDescUA) || name}">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b4d32'/%3E%3Cpath d='M44 18C28 18 20 27 20 42c6 0 13-3 18-8 5-5 8-12 6-16z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 46l14-14' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="${prefix}favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="96x96" href="${prefix}favicon-96x96.png">
+  <link rel="apple-touch-icon" href="${prefix}favicon-96x96.png">
   <link rel="stylesheet" href="${prefix}css/style.css">
   <script src="https://unpkg.com/lucide@latest"><\/script>
 </head>
@@ -1118,7 +1131,13 @@
 
   <main class="container" style="padding:28px 16px;">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;background:#fff;padding:22px;border-radius:18px;border:1.5px solid var(--border);">
-      <div><img src="${mainImg}" alt="${name}" style="width:100%;border-radius:14px;"></div>
+      <div class="product-gallery">
+        <div class="pg-gallery-wrap" id="prod-gallery-wrap">
+          <img id="prod-main-img" src="${mainImg}" alt="${name}" style="width:100%;border-radius:14px;aspect-ratio:1/1;object-fit:cover;">
+          ${hasMulti ? `<button type="button" class="pg-nav-btn pg-prev" id="pg-prev-btn" aria-label="Предыдущее фото">&#10094;</button><button type="button" class="pg-nav-btn pg-next" id="pg-next-btn" aria-label="Следующее фото">&#10095;</button><div class="pg-counter" id="pg-counter">1 / ${images.length}</div>` : ""}
+        </div>
+        ${thumbsHtml}
+      </div>
       <div>
         <span class="mini-tag">${p.inStock ? (isRu ? "В наличии" : "В наявності") : (isRu ? "Закончилось" : "Закінчилось")}</span>
         <h1 style="font-size:1.85rem;margin:10px 0;">${name}</h1>
@@ -1126,13 +1145,13 @@
         <p style="margin-bottom:8px;"><strong>${isRu ? "Вес:" : "Вага:"}</strong> ${p.weight} г • <strong>${isRu ? "Срок годности:" : "Термін придатності:"}</strong> ${shelf}</p>
         <p style="margin-bottom:8px;"><strong>${isRu ? "Аромат:" : "Аромат:"}</strong> ${aroma}</p>
         <p style="margin-bottom:8px;"><strong>${isRu ? "Основные компоненты:" : "Основні компоненти:"}</strong> ${comp}</p>
-        <p style="margin-bottom:16px;"><strong>${isRu ? "Тип кожи:" : "Тип шкіри:"}</strong> ${skin}</p>
+        <p style="margin-bottom:16px;"><strong>${isRu ? "Тип кожи / применение:" : "Тип шкіри / застосування:"}</strong> ${skin}</p>
         <button class="btn btn-primary" data-add-id="${p.id}" style="width:100%;margin-bottom:18px;">${isRu ? "Добавить в корзину" : "Додати в кошик"}</button>
         <div style="color:var(--text-muted);line-height:1.6;">${desc}</div>
       </div>
     </div>
     <section style="margin-top:36px;">
-      <h2 style="margin-bottom:18px;">${isRu ? "Похожие сорта мыла" : "Схожі сорти мила"}</h2>
+      <h2 style="margin-bottom:18px;">${isRu ? "Похожие товары" : "Схожі товари"}</h2>
       <div class="products-grid" id="products-grid"></div>
     </section>
   </main>
@@ -1179,6 +1198,27 @@
     </div>
   </aside>
 
+  <script>
+    (function () {
+      const imgs = ${JSON.stringify(images)};
+      if (imgs.length < 2) return;
+      let idx = 0;
+      const mainEl = document.getElementById("prod-main-img");
+      const counterEl = document.getElementById("pg-counter");
+      const prevBtn = document.getElementById("pg-prev-btn");
+      const nextBtn = document.getElementById("pg-next-btn");
+      const thumbs = Array.from(document.querySelectorAll("#prod-thumbs img"));
+      function show(n) {
+        idx = (n + imgs.length) % imgs.length;
+        if (mainEl) mainEl.src = imgs[idx];
+        if (counterEl) counterEl.textContent = (idx + 1) + " / " + imgs.length;
+        thumbs.forEach((t, i) => { t.style.borderColor = i === idx ? "var(--primary)" : "var(--border)"; });
+      }
+      if (prevBtn) prevBtn.addEventListener("click", () => show(idx - 1));
+      if (nextBtn) nextBtn.addEventListener("click", () => show(idx + 1));
+      thumbs.forEach((t, i) => t.addEventListener("click", () => show(i)));
+    })();
+  <\/script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><\/script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"><\/script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"><\/script>
