@@ -23,7 +23,9 @@
   --header-h: 72px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -778,15 +780,16 @@ svg.icon {
   color: var(--primary);
 }
 
+/* Полное краткое описание без обрезки "..." */
 .product-desc {
+  display: block;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
   font-size: 0.86rem;
   line-height: 1.45;
   color: var(--text-muted);
   margin-bottom: 10px;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .product-meta-line {
@@ -803,6 +806,7 @@ svg.icon {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
   padding-top: 10px;
   border-top: 1.5px solid var(--bg-page);
 }
@@ -822,6 +826,32 @@ svg.icon {
   font-size: 1.18rem;
   font-weight: 800;
   color: var(--text-dark);
+}
+
+.product-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.details-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--primary);
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.details-btn:hover {
+  background: #e5efe9;
 }
 
 .buy-btn {
@@ -852,6 +882,51 @@ svg.icon {
   box-shadow: none;
   transform: none;
   cursor: not-allowed;
+}
+
+/* Стрелки переключения фото на странице товара */
+.pg-gallery-wrap {
+  position: relative;
+}
+
+.pg-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(20, 24, 21, 0.62);
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  transition: background 0.2s;
+}
+
+.pg-nav-btn:hover {
+  background: rgba(27, 77, 50, 0.92);
+}
+
+.pg-prev { left: 10px; }
+.pg-next { right: 10px; }
+
+.pg-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(20, 24, 21, 0.68);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  z-index: 5;
 }
 
 /* Pagination */
@@ -1768,6 +1843,14 @@ svg.icon {
   }
   .current-price {
     font-size: 1.04rem;
+  }
+  .product-footer-actions {
+    width: 100%;
+  }
+  .product-footer-actions .details-btn,
+  .product-footer-actions .buy-btn {
+    flex: 1 1 0;
+    justify-content: center;
   }
   .buy-btn {
     padding: 8px 10px;
